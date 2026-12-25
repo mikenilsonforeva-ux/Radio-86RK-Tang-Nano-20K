@@ -123,10 +123,14 @@ module tb_ppi8255;
         if (port_c_o[2] !== 1'b0) fail("BSR reset PC2 failed");
         if (control_word !== 8'h88) fail("BSR must not change mode control word");
 
-        // One request held across multiple clocks must generate one ACK.
+        // One request held across multiple clocks must generate exactly one ACK.
         @(negedge clk); addr = 0; we = 0; cyc = 1; stb = 1;
-        repeat (5) @(posedge clk);
-        if (!ack) fail("held request lost ACK");
+        ack_count = 0;
+        repeat (6) begin
+            @(posedge clk);
+            if (ack) ack_count = ack_count + 1;
+        end
+        if (ack_count != 1) fail("held request must generate exactly one ACK");
         @(negedge clk); cyc = 0; stb = 0;
         @(posedge clk);
 
