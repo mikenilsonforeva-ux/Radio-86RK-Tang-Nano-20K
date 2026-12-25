@@ -1,0 +1,36 @@
+name: Address decoder test
+
+concurrency:
+  group: address-decoder-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_address_decoder.sh"
+      - ".github/workflows/address-decoder.yml"
+  pull_request:
+    paths:
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_address_decoder.sh"
+      - ".github/workflows/address-decoder.yml"
+  workflow_dispatch:
+
+jobs:
+  address-decoder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run address decoder test
+        timeout-minutes: 1
+        run: bash scripts/run_address_decoder.sh
