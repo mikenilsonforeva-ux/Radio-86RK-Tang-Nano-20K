@@ -1,0 +1,32 @@
+name: D20 Keyboard Matrix
+
+on:
+  push:
+    paths:
+      - "rtl/keyboard/**"
+      - "simulation/keyboard/**"
+      - "scripts/run_keyboard_matrix.sh"
+      - ".github/workflows/keyboard-matrix.yml"
+  pull_request:
+    paths:
+      - "rtl/keyboard/**"
+      - "simulation/keyboard/**"
+      - "scripts/run_keyboard_matrix.sh"
+      - ".github/workflows/keyboard-matrix.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  keyboard-matrix:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog
+      - name: Run D20 keyboard matrix test
+        run: bash scripts/run_keyboard_matrix.sh

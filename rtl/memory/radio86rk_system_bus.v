@@ -33,6 +33,17 @@ module radio86rk_system_bus #(
     input  wire [7:0]  ppi_keyboard_port_a_i,
     input  wire [7:0]  ppi_keyboard_port_b_i,
     input  wire [7:0]  ppi_keyboard_port_c_i,
+
+    // Optional physical D20 keyboard/tape matrix model.
+    input  wire        keyboard_matrix_enable_i,
+    input  wire [63:0] keyboard_matrix_keys_i,
+    input  wire        keyboard_key_ss_i,
+    input  wire        keyboard_key_us_i,
+    input  wire        keyboard_key_ruslat_i,
+    input  wire        keyboard_tape_input_active_i,
+    output wire        keyboard_tape_output_o,
+    output wire        keyboard_ruslat_led_drive_o,
+
     output wire [7:0]  ppi_keyboard_port_a_o,
     output wire [7:0]  ppi_keyboard_port_b_o,
     output wire [7:0]  ppi_keyboard_port_c_o,
@@ -67,6 +78,15 @@ module radio86rk_system_bus #(
     wire [7:0] keyboard_ppi_rdata;
     wire       keyboard_ppi_ack;
     wire       peripheral_select;
+    wire [7:0] keyboard_matrix_pb_i;
+    wire [7:0] keyboard_matrix_pc_i;
+    wire [7:0] keyboard_ppi_pb_i;
+    wire [7:0] keyboard_ppi_pc_i;
+
+    assign keyboard_ppi_pb_i = keyboard_matrix_enable_i ?
+                               keyboard_matrix_pb_i : ppi_keyboard_port_b_i;
+    assign keyboard_ppi_pc_i = keyboard_matrix_enable_i ?
+                               keyboard_matrix_pc_i : ppi_keyboard_port_c_i;
 
     radio86rk_bus_arbiter arbiter (
         .clk(clk), .reset(reset),
@@ -109,7 +129,24 @@ module radio86rk_system_bus #(
         .rdata(rom_rdata), .ack(rom_ack)
     );
 
-    // D20 is now a real bus slave at 8000h-9FFFh. A1:A0 select
+    // D20 physical keyboard/tape contacts. The model observes PA scan
+    // outputs and PC output latches, and supplies active-low PB/PC inputs.
+    radio86rk_keyboard_matrix keyboard_matrix (
+        .port_a_o(ppi_keyboard_port_a_o),
+        .port_a_oe(ppi_keyboard_port_a_oe),
+        .matrix_keys_i(keyboard_matrix_keys_i),
+        .key_ss_i(keyboard_key_ss_i),
+        .key_us_i(keyboard_key_us_i),
+        .key_ruslat_i(keyboard_key_ruslat_i),
+        .tape_input_active_i(keyboard_tape_input_active_i),
+        .port_c_o(ppi_keyboard_port_c_o),
+        .port_b_i(keyboard_matrix_pb_i),
+        .port_c_i(keyboard_matrix_pc_i),
+        .tape_output_o(keyboard_tape_output_o),
+        .ruslat_led_drive_o(keyboard_ruslat_led_drive_o)
+    );
+
+    // D20 is a bus slave at 8000h-9FFFh. A1:A0 select
     // PA/PB/PC/control; the 8 KiB decode window aliases those four registers.
     radio86rk_ppi8255 keyboard_ppi (
         .clk(clk), .reset(reset),
@@ -118,8 +155,8 @@ module radio86rk_system_bus #(
         .we(slave_we), .addr(slave_addr[1:0]), .wdata(slave_wdata),
         .rdata(keyboard_ppi_rdata), .ack(keyboard_ppi_ack),
         .port_a_i(ppi_keyboard_port_a_i),
-        .port_b_i(ppi_keyboard_port_b_i),
-        .port_c_i(ppi_keyboard_port_c_i),
+        .port_b_i(keyboard_ppi_pb_i),
+        .port_c_i(keyboard_ppi_pc_i),
         .port_a_o(ppi_keyboard_port_a_o),
         .port_b_o(ppi_keyboard_port_b_o),
         .port_c_o(ppi_keyboard_port_c_o),

@@ -21,6 +21,15 @@ module tb_ppi_system_bus;
 
     reg [7:0] read_value;
 
+    reg keyboard_matrix_enable = 1'b0;
+    reg [63:0] keyboard_matrix_keys = 64'h0;
+    reg keyboard_key_ss = 1'b0;
+    reg keyboard_key_us = 1'b0;
+    reg keyboard_key_ruslat = 1'b0;
+    reg keyboard_tape_input_active = 1'b0;
+    wire keyboard_tape_output;
+    wire keyboard_ruslat_led;
+
     radio86rk_system_bus #(.RAM_ADDR_WIDTH(14)) dut (
         .clk(clk), .reset(reset),
         .cpu_cyc(cpu_cyc), .cpu_stb(cpu_stb), .cpu_we(cpu_we),
@@ -32,6 +41,14 @@ module tb_ppi_system_bus;
         .ppi_keyboard_port_a_i(8'hFF),
         .ppi_keyboard_port_b_i(8'h5A),
         .ppi_keyboard_port_c_i(8'hA6),
+        .keyboard_matrix_enable_i(keyboard_matrix_enable),
+        .keyboard_matrix_keys_i(keyboard_matrix_keys),
+        .keyboard_key_ss_i(keyboard_key_ss),
+        .keyboard_key_us_i(keyboard_key_us),
+        .keyboard_key_ruslat_i(keyboard_key_ruslat),
+        .keyboard_tape_input_active_i(keyboard_tape_input_active),
+        .keyboard_tape_output_o(keyboard_tape_output),
+        .keyboard_ruslat_led_drive_o(keyboard_ruslat_led),
         .ppi_keyboard_port_a_o(ppa_o),
         .ppi_keyboard_port_b_o(ppb_o),
         .ppi_keyboard_port_c_o(ppc_o),
@@ -113,8 +130,65 @@ module tb_ppi_system_bus;
             $fatal(1);
         end
 
+        // Enable the physical keyboard model and program the monitor's
+        // standard D20 mode: PA out, PB in, PC upper in, PC lower out.
+        keyboard_matrix_enable = 1'b1;
+        access(1'b1, 16'h8003, 8'h8A, read_value);
+        access(1'b1, 16'h8000, 8'hFB, read_value); // Select PA2 (active low).
+        keyboard_matrix_keys[3*8+2] = 1'b1;       // PB3 <-> PA2 contact.
+        access(1'b0, 16'h8001, 8'h00, read_value);
+        if (read_value !== 8'hF7) begin
+            $display("FAIL: physical D20 matrix scan expected F7h, got %02x", read_value);
+            $fatal(1);
+        end
 
-        $display("PASS: system bus D20 decode, 8000h-8003h register access, PA output, PB input, BSR and ACK");
+        keyboard_matrix_keys = 64'h0;
+        access(1'b0, 16'h8001, 8'h00, read_value);
+        if (read_value !== 8'hFF) begin
+            $display("FAIL: released keyboard matrix should read FFh, got %02x", read_value);
+            $fatal(1);
+        end
+
+        keyboard_key_us = 1'b1;
+        access(1'b0, 16'h8002, 8'h00, read_value);
+        if (read_value[7:4] !== 4'hB) begin
+            $display("FAIL: US modifier must pull PC6 low, PC=%02x", read_value);
+            $fatal(1);
+        end
+        keyboard_key_us = 1'b0;
+
+        keyboard_key_ss = 1'b1;
+        access(1'b0, 16'h8002, 8'h00, read_value);
+        if (read_value[7:4] !== 4'hD) begin
+            $display("FAIL: SS modifier must pull PC5 low, PC=%02x", read_value);
+            $fatal(1);
+        end
+        keyboard_key_ss = 1'b0;
+
+        keyboard_key_ruslat = 1'b1;
+        access(1'b0, 16'h8002, 8'h00, read_value);
+        if (read_value[7:4] !== 4'h7) begin
+            $display("FAIL: RUS/LAT modifier must pull PC7 low, PC=%02x", read_value);
+            $fatal(1);
+        end
+        keyboard_key_ruslat = 1'b0;
+
+        keyboard_tape_input_active = 1'b1;
+        access(1'b0, 16'h8002, 8'h00, read_value);
+        if (read_value[7:4] !== 4'hD) begin
+            $display("FAIL: cassette input must share active-low PC5, PC=%02x", read_value);
+            $fatal(1);
+        end
+        keyboard_tape_input_active = 1'b0;
+
+        access(1'b1, 16'h8003, 8'h01, read_value); // BSR set PC0.
+        access(1'b1, 16'h8003, 8'h07, read_value); // BSR set PC3.
+        if (keyboard_tape_output !== 1'b1 || keyboard_ruslat_led !== 1'b1) begin
+            $display("FAIL: PC0 tape output / PC3 LED control mismatch");
+            $fatal(1);
+        end
+
+        $display("PASS: D20 bus registers, physical 8x8 matrix scan, active-low modifiers, tape input/output, LED control and ACK");
         $finish;
     end
 endmodule
