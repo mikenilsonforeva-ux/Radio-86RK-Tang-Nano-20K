@@ -4,10 +4,10 @@
 
 The test was run by GitHub Actions with Icarus Verilog 12.0.
 
-Observed result (workflow run #15):
+Observed result (workflow run #17):
 
 ```text
-PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and persistent HLT status confirmed in 192 cycles
+PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and conditional/unconditional CALL/RET, persistent HLT status confirmed in 286 cycles
 ```
 
 The testbench exercises the 8080 core through the Radio-86RK unified-memory wrapper. It checks:
@@ -22,6 +22,7 @@ The testbench exercises the 8080 core through the Radio-86RK unified-memory wrap
 - even parity and conditional `JPE`;
 - sign flag and conditional `JM`;
 - decimal adjust (`DAA`), with `FFh + 01h` producing `66h`;
+- conditional CALL (`CZ`) and unconditional CALL/RET through a subroutine;
 - correct skipping of all untaken failure paths;
 - an externally inserted wait state on the first bus request;
 - stability of address, direction and write data while ACK is withheld;
@@ -31,7 +32,8 @@ The test checks the results in memory:
 - `2000h = 46h` (register addition and PUSH/POP PSW path);
 - `2001h = 5Ah` (normal path reaches the final program section);
 - `2002h..2006h = 00h` (conditional branches skipped their failure markers);
-- `2007h = 66h` (DAA result).
+- `2007h = 66h` (DAA result);
+- `2008h = 77h` (subroutine reached by conditional and unconditional CALL).
 
 The bus test deliberately does not require the bus to become idle after HLT. The imported core's external bus behavior in the halted state must be characterized from its implementation and/or upstream documentation rather than assumed by the testbench.
 
@@ -49,7 +51,7 @@ bash scripts/run_cpu_smoke.sh
 Expected final line:
 
 ```text
-PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and persistent HLT status confirmed in 192 cycles
+PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and conditional/unconditional CALL/RET, persistent HLT status confirmed in 286 cycles
 ```
 
 The test creates generated files under `build/cpu_smoke/`; these are local build outputs and should not be committed.
