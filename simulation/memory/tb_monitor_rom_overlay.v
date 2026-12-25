@@ -20,7 +20,7 @@ module tb_monitor_rom_overlay;
 
     radio86rk_address_decoder #(.RAM_ADDR_WIDTH(14)) decoder (
         .clk(clk), .reset(reset),
-        .cpu_req(cpu_req), .cpu_we(cpu_we), .cpu_addr(cpu_addr),
+        .cpu_req(cpu_req), .cpu_addr(cpu_addr),
         .bus_addr(bus_addr), .bus_we(bus_we),
         .ram_select(ram_sel), .dma_register_select(dma_sel),
         .vg75_select(vg_sel), .ppi_external_select(ext_sel),
