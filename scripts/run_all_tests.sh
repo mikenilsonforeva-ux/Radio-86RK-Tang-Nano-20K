@@ -12,6 +12,7 @@ tests=(
   scripts/run_address_decoder.sh
   scripts/run_monitor_rom_overlay.sh
   scripts/run_system_boot.sh
+  scripts/run_ppi8255.sh
 )
 
 for test_script in "${tests[@]}"; do
