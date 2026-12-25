@@ -70,15 +70,15 @@ and verifies PC0/PC3 output signals.
 
 ## Matrix coordinates
 
-The RTL uses a neutral electrical coordinate system, not a hardcoded keyboard
-layout: PB selects the row and PA selects the column. This keeps the physical
-switch network independent of key legends and software character tables.
+The RTL uses a neutral electrical coordinate system: PB selects the row and
+PA selects the column. The source-derived key legend map and the original
+monitor's scan order are documented in [KEYBOARD_LAYOUT.md](KEYBOARD_LAYOUT.md).
+The standalone matrix test checks representative coordinates for digit 3
+(PA2/PB3), left arrow (PA1/PB4), and space (PA7/PB7).
 
-A community reconstruction publishes a PA/PB-to-key legend table. It is
-useful as a secondary layout reference, but the original article's keyboard
-figure and a particular keyboard PCB should remain the authority for any
-physical keycap/connector assignment. Do not treat a legend table as proof of
-the original connector pin numbering.
+The key legend map does not claim a physical connector pin numbering. A
+particular keyboard PCB and its wiring should be checked before assigning
+external connector pins.
 
 ## Validation
 
