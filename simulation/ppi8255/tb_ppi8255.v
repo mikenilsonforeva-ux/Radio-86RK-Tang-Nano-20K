@@ -103,8 +103,8 @@ module tb_ppi8255;
         select = 1; cyc = 1; stb = 1; we = 0; addr = 2'b00;
         for (i = 0; i < 10; i = i + 1) begin
             @(negedge clk);
-            if (i == 2 && !ack) $fatal(1, "Expected one ACK pulse for held request");
-            if (i > 2 && ack) $fatal(1, "Duplicate ACK while request remained asserted");
+            if (i == 1 && !ack) $fatal(1, "Expected one ACK pulse for held request");
+            if (i > 1 && ack) $fatal(1, "Duplicate ACK while request remained asserted");
         end
         select = 0; cyc = 0; stb = 0;
         repeat (3) @(negedge clk);
