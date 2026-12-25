@@ -69,13 +69,15 @@ module tb_monitor_rom_overlay;
         read_rom(16'h0002, 8'hF8);
 
         // First fetch at F803h releases the overlay and selects physical ROM.
-        read_rom(16'hF803, 8'h76);
+        read_rom(16'hF803, 8'h3E);
+        read_rom(16'hF808, 8'h3A);
+        read_rom(16'hF810, 8'h76);
         if (overlay) $fatal(1, "boot overlay remained active after high-address CPU read");
 
         // Normal monitor mapping starts at F800h, physical offset zero.
         read_rom(16'hF800, 8'hC3);
 
-        $display("PASS: synthetic 2K monitor ROM, low reset overlay, jump to F803h and normal ROM mapping");
+        $display("PASS: synthetic 2K monitor ROM, low reset overlay, jump to F803h, diagnostic bytes and normal ROM mapping");
         $finish;
     end
 endmodule
