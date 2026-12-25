@@ -16,6 +16,7 @@ tests=(
   scripts/run_system_boot.sh
   scripts/run_ppi8255.sh
   scripts/run_ppi_system_bus.sh
+  scripts/run_keyboard_matrix.sh
 )
 
 for test_script in "${tests[@]}"; do
