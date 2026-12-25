@@ -41,7 +41,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Initial CPU simulation
 
-A third-party 8080 Wishbone core has been vendored with its CC-BY 3.0 attribution. A project-specific unified-memory-bus wrapper and a minimal CPU smoke test are present. The initial GitHub Actions run passed: the core executed MVI/STA/HLT and wrote 0x42 to address 0x2000 in 21 simulated cycles. The smoke test is deliberately narrow; instruction coverage, DMA arbitration, reset timing and Gowin synthesis remain unverified. After cloning, run `bash scripts/run_cpu_smoke.sh` (requires Icarus Verilog).
+A third-party 8080 Wishbone core has been vendored with its CC-BY 3.0 attribution. A project-specific unified-memory-bus wrapper and a minimal CPU smoke test are present. The initial GitHub Actions run passed: the core executed MVI/STA/HLT and wrote 0x42 to address 0x2000 in 21 simulated cycles. The current directed regression also checks arithmetic flags and conditional branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state with stable bus signals, memory writes and persistent HLT status (run #17 passed in 286 simulated cycles). This is not a full 8080 diagnostic suite; exhaustive instruction coverage, interrupt behavior, DMA arbitration, reset timing and Gowin synthesis remain unverified. After cloning, run `bash scripts/run_cpu_smoke.sh` (requires Icarus Verilog).
 
 ## Research discipline
 
