@@ -16,9 +16,10 @@ Implemented and passing directed Icarus Verilog tests:
 - 2 KiB monitor ROM model with reset-time low-address overlay;
 - integrated CPU/ROM/RAM/DMA system bus and synthetic boot program starting with `JMP F803h`;
 - generic КР580ИК55 / 8255-compatible mode-0 PPI register core, including BSR and mixed Port C directions;
-- dual-PPI fabric for keyboard D20 (`8000h`) and expansion D14 (`A000h`) with independent register state.
+- dual-PPI fabric for keyboard D20 (`8000h`) and expansion D14 (`A000h`) with independent register state;
+- electrical 8×8 active-low keyboard matrix model with pull-up return lines.
 
-The original monitor ROM image is not included. The PPI core is a generic mode-0 foundation; keyboard matrix scanning, cassette signal conditioning, physical expansion pin mapping, mode 1/2 handshakes, exact КР580ВТ57 cycle-level behavior, full video implementation, and Gowin synthesis/real-board validation remain in progress.
+The original monitor ROM image is not included. The PPI core is a generic mode-0 foundation; keyboard key-code translation/debounce/modifiers, cassette signal conditioning, physical expansion pin mapping, mode 1/2 handshakes, exact КР580ВТ57 cycle-level behavior, full video implementation, and Gowin synthesis/real-board validation remain in progress.
 
 ## Research documentation
 
@@ -33,6 +34,7 @@ The original monitor ROM image is not included. The PPI core is a generic mode-0
 - [Monitor ROM implementation and licensing](docs/ROM_IMPLEMENTATION.md)
 - [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
 - [КР580ИК55 / 8255 PPI implementation and keyboard wiring](docs/PPI8255.md)
+- [Keyboard matrix electrical model](docs/KEYBOARD_MATRIX.md)
 - [Integrated system bus and boot](docs/SYSTEM_BUS.md)
 - [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
@@ -65,6 +67,7 @@ The aggregate GitHub Actions workflow **Full simulation regression #1** passed a
 - synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping;
 - end-to-end CPU boot, RAM write/read/compare and DMA readback;
 - PPI mode-0 direction control, Port A/B/C access, mixed Port C, BSR, reset and bus handshake;
+- 8×8 keyboard matrix pull-ups, active-low row scan and diode-isolated return lines;
 - independent D20 keyboard and D14 expansion PPI register banks.
 
 Run the complete local regression from the repository root:
