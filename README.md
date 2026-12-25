@@ -14,7 +14,7 @@ Implemented and passing directed Icarus Verilog tests:
 - initial CPU/DMA shared low-memory fabric;
 - original peripheral address-window decoder;
 - 2 KiB monitor ROM model with reset-time low-address overlay;
-- synthetic boot-path test for `JMP F803h`.
+- integrated CPU/ROM/RAM/DMA system bus and synthetic boot program starting with `JMP F803h`.
 
 The original monitor ROM image is not included. Peripheral register models, exact КР580ВТ57 cycle-level behavior, full video/keyboard/cassette implementation, and Gowin synthesis/real-board validation remain in progress.
 
