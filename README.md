@@ -14,10 +14,22 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - Validate each subsystem with simulation before board integration.
 - Maintain a reproducible local Git checkout and public project history.
 
+## Research documentation
+
+- [History and origin](docs/HISTORY.md)
+- [Original architecture](docs/ARCHITECTURE.md)
+- [Memory map and reset overlay](docs/MEMORY_MAP.md)
+- [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
+- [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
+- [Component and datasheet index](docs/COMPONENTS.md)
+- [Tang Nano 20K board resources](docs/TANG_NANO_20K.md)
+- [Research and source policy](docs/RESEARCH_METHOD.md)
+- [Authored functional block diagram](hardware/original_radio86rk/block_diagram.svg)
+
 ## Repository map
 
 - `docs/` — historical research, architecture, memory and I/O maps, timing notes.
-- `hardware/` — board information, original schematics and derived block diagrams.
+- `hardware/` — board information, original schematic references and derived block diagrams.
 - `rtl/` — synthesizable hardware description.
 - `rom/` — legally redistributable firmware and character-generator assets, with provenance.
 - `simulation/` — testbenches and reference tests.
@@ -26,12 +38,12 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Research discipline
 
-All hardware facts must be tied to a source and marked as one of: **primary-source confirmed**, **cross-checked**, or **to be verified**. Do not treat emulator behavior or a modern clone as proof of original hardware behavior. ROMs, scans and third-party RTL must only be included when redistribution terms permit it; otherwise document provenance and provide retrieval instructions.
+All hardware facts must be tied to a source and marked as one of: **primary-source confirmed**, **cross-checked**, or **to be verified**. Do not treat emulator behavior or a modern clone as proof of original hardware behavior. ROMs, scans and third-party RTL must only be included when their license or permission clearly allows redistribution; otherwise document provenance and provide retrieval instructions.
 
 ## Target board
 
-Sipeed Tang Nano 20K, Gowin GW2AR-LV18 FPGA. The exact board revision, pin assignments and clock sources will be recorded after checking the official board documentation.
+Sipeed Tang Nano 20K, Gowin GW2AR-LV18QN88C8/I7. The exact board revision, pin assignments and clock sources will be recorded after checking the matching official board documentation.
 
 ## License
 
-Project licensing will be finalized after identifying the provenance and redistribution terms of every included source file and asset. See `docs/RESEARCH_METHOD.md`.
+Project licensing will be finalized after identifying the provenance and redistribution terms of every included source file and asset. See [docs/RESEARCH_METHOD.md](docs/RESEARCH_METHOD.md).
