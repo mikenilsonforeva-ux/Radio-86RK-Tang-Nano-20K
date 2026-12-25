@@ -4,7 +4,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Project status
 
-**Phase 1 — CPU integration scaffold.** Historical research is ongoing; a licensed 8080 core, unified-bus wrapper and smoke-test infrastructure have been added. Simulation and FPGA synthesis are not yet verified.
+**Phase 1 — CPU integration scaffold.** Historical research is ongoing; a licensed 8080 core, unified-bus wrapper and smoke-test infrastructure have been added. The CPU smoke test passes; full system behavior and FPGA synthesis remain unverified.
 
 ## Goals
 
@@ -23,7 +23,6 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
-- [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
 - [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
 - [Component and datasheet index](docs/COMPONENTS.md)
 - [Tang Nano 20K board resources](docs/TANG_NANO_20K.md)
