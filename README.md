@@ -4,7 +4,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Project status
 
-**Phase 0 — historical and hardware research.** No RTL implementation is considered validated yet.
+**Phase 1 — CPU integration scaffold.** Historical research is ongoing; a licensed 8080 core, unified-bus wrapper and smoke-test infrastructure have been added. Simulation and FPGA synthesis are not yet verified.
 
 ## Goals
 
