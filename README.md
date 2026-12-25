@@ -54,7 +54,7 @@ The original monitor ROM image is not included. Peripheral register models, exac
 
 The CPU regression (GitHub Actions run #17) passed in 286 simulated cycles. It checks arithmetic, selected condition flags and branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state, memory writes and persistent HLT status.
 
-Dedicated workflows also pass for:
+The aggregate GitHub Actions workflow **Full simulation regression #1** also passes all seven suites in one job. Dedicated workflows also pass for:
 - DMA priority, request latching, wait states, ACK routing and CPU resumption;
 - 16/32 KiB RAM boundaries, synchronous reads/writes and single-ACK behavior;
 - CPU/DMA shared RAM transactions;
