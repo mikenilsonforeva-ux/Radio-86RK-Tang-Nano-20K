@@ -68,8 +68,12 @@ module tb_address_decoder;
         // Reset-time monitor ROM overlay: low 2 KiB maps to ROM.
         bus_addr = 16'h0000; bus_we = 0;
         #1;
-        if (!overlay16 || !overlay32 || !rom16 || !rom32 ||
-            rom_addr16 !== 11'h000) $fatal(1, "reset ROM overlay failed at 0000h");
+        if (!overlay16 || !overlay32 || !rom16 || !rom32 || ram16 || ram32 ||
+            rom_addr16 !== 11'h000) $fatal(1, "reset ROM overlay must override RAM at 0000h");
+
+        bus_addr = 16'h0800; #1;
+        if (!ram16 || !ram32 || rom16 || rom32)
+            $fatal(1, "RAM must remain available above the 2 KiB boot overlay");
 
         bus_addr = 16'h0002;
         #1;
@@ -86,6 +90,9 @@ module tb_address_decoder;
         if (overlay16 || overlay32 || !rom16 || !rom32 ||
             rom_addr16 !== 11'h003) $fatal(1, "normal ROM mapping/release failed");
         cpu_req = 0;
+        bus_addr = 16'h0000; bus_we = 0; #1;
+        if (!ram16 || !ram32 || rom16 || rom32)
+            $fatal(1, "low RAM must be restored after ROM overlay release");
 
         // ROM is read-only; D2 shares the high 8 KiB window for writes.
         bus_addr = 16'hE000; bus_we = 0; #1;
