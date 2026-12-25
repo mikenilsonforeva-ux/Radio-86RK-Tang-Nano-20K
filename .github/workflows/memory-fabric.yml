@@ -1,0 +1,38 @@
+name: Memory fabric test
+
+concurrency:
+  group: memory-fabric-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_memory_fabric.sh"
+      - ".github/workflows/memory-fabric.yml"
+  pull_request:
+    paths:
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_memory_fabric.sh"
+      - ".github/workflows/memory-fabric.yml"
+  workflow_dispatch:
+
+jobs:
+  memory-fabric:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run memory fabric test
+        timeout-minutes: 1
+        run: bash scripts/run_memory_fabric.sh
