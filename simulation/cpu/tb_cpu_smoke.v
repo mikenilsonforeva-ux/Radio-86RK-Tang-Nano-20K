@@ -10,10 +10,10 @@ module tb_cpu_smoke;
 
     wire [15:0] bus_addr;
     wire [7:0] bus_wdata;
-    reg  [7:0] bus_rdata;
+    wire [7:0] bus_rdata;
     wire bus_req;
     wire bus_we;
-    reg bus_ack;
+    wire bus_ack;
     wire [5:0] cycle_tags;
     wire interrupt_enable;
 
@@ -37,10 +37,8 @@ module tb_cpu_smoke;
     );
 
     // Simple zero-wait-state unified memory model.
-    always @* begin
-        bus_rdata = mem[bus_addr];
-        bus_ack = bus_req;
-    end
+    assign bus_rdata = mem[bus_addr];
+    assign bus_ack = bus_req;
 
     always @(posedge clk) begin
         if (!reset && bus_req && bus_we && bus_ack)
