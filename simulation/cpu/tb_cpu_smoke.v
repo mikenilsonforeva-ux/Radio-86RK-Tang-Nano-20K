@@ -114,34 +114,47 @@ module tb_cpu_smoke;
         mem[16'h002B] = 8'h07;
         mem[16'h002C] = 8'h20;
         mem[16'h002D] = 8'hAF;
-        mem[16'h002E] = 8'hCA;
-        mem[16'h002F] = 8'h36;
+        mem[16'h002E] = 8'hCC;
+        mem[16'h002F] = 8'h50;
         mem[16'h0030] = 8'h00;
-        mem[16'h0031] = 8'h3E;
-        mem[16'h0032] = 8'hEE;
-        mem[16'h0033] = 8'h32;
-        mem[16'h0034] = 8'h04;
-        mem[16'h0035] = 8'h20;
-        mem[16'h0036] = 8'hEA;
-        mem[16'h0037] = 8'h3E;
-        mem[16'h0038] = 8'h00;
-        mem[16'h0039] = 8'h3E;
-        mem[16'h003A] = 8'hEE;
-        mem[16'h003B] = 8'h32;
-        mem[16'h003C] = 8'h05;
-        mem[16'h003D] = 8'h20;
-        mem[16'h003E] = 8'h3E;
-        mem[16'h003F] = 8'h80;
-        mem[16'h0040] = 8'hB7;
-        mem[16'h0041] = 8'hFA;
-        mem[16'h0042] = 8'h49;
-        mem[16'h0043] = 8'h00;
-        mem[16'h0044] = 8'h3E;
-        mem[16'h0045] = 8'hEE;
-        mem[16'h0046] = 8'h32;
-        mem[16'h0047] = 8'h06;
-        mem[16'h0048] = 8'h20;
-        mem[16'h0049] = 8'h76;
+        mem[16'h0031] = 8'hCA;
+        mem[16'h0032] = 8'h39;
+        mem[16'h0033] = 8'h00;
+        mem[16'h0034] = 8'h3E;
+        mem[16'h0035] = 8'hEE;
+        mem[16'h0036] = 8'h32;
+        mem[16'h0037] = 8'h04;
+        mem[16'h0038] = 8'h20;
+        mem[16'h0039] = 8'hEA;
+        mem[16'h003A] = 8'h41;
+        mem[16'h003B] = 8'h00;
+        mem[16'h003C] = 8'h3E;
+        mem[16'h003D] = 8'hEE;
+        mem[16'h003E] = 8'h32;
+        mem[16'h003F] = 8'h05;
+        mem[16'h0040] = 8'h20;
+        mem[16'h0041] = 8'h3E;
+        mem[16'h0042] = 8'h80;
+        mem[16'h0043] = 8'hB7;
+        mem[16'h0044] = 8'hFA;
+        mem[16'h0045] = 8'h4C;
+        mem[16'h0046] = 8'h00;
+        mem[16'h0047] = 8'h3E;
+        mem[16'h0048] = 8'hEE;
+        mem[16'h0049] = 8'h32;
+        mem[16'h004A] = 8'h06;
+        mem[16'h004B] = 8'h20;
+        mem[16'h004C] = 8'hCD;
+        mem[16'h004D] = 8'h50;
+        mem[16'h004E] = 8'h00;
+        mem[16'h004F] = 8'h76;
+        // Subroutine reached through conditional and unconditional CALL.
+        mem[16'h0050] = 8'h3E;
+        mem[16'h0051] = 8'h77;
+        mem[16'h0052] = 8'h32;
+        mem[16'h0053] = 8'h08;
+        mem[16'h0054] = 8'h20;
+        mem[16'h0055] = 8'hC9;
 
         repeat (8) @(posedge clk);
         @(negedge clk);
@@ -194,15 +207,16 @@ module tb_cpu_smoke;
             mem[16'h2004] !== 8'h00 ||
             mem[16'h2005] !== 8'h00 ||
             mem[16'h2006] !== 8'h00 ||
-            mem[16'h2007] !== 8'h66) begin
-            $display("FAIL: expected 2000h=46h, 2001h=5Ah, 2002h..2006h=00h, 2007h=66h");
-            $display("      got 2000h=%02x 2001h=%02x 2002h=%02x 2003h=%02x 2004h=%02x 2005h=%02x 2006h=%02x 2007h=%02x",
+            mem[16'h2007] !== 8'h66 ||
+            mem[16'h2008] !== 8'h77) begin
+            $display("FAIL: expected 2000h=46h, 2001h=5Ah, 2002h..2006h=00h, 2007h=66h, 2008h=77h");
+            $display("      got 2000h=%02x 2001h=%02x 2002h=%02x 2003h=%02x 2004h=%02x 2005h=%02x 2006h=%02x 2007h=%02x 2008h=%02x",
                      mem[16'h2000], mem[16'h2001], mem[16'h2002], mem[16'h2003],
-                     mem[16'h2004], mem[16'h2005], mem[16'h2006], mem[16'h2007]);
+                     mem[16'h2004], mem[16'h2005], mem[16'h2006], mem[16'h2007], mem[16'h2008]);
             $fatal(1);
         end
 
-        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and persistent HLT status confirmed in %0d cycles", cycles);
+        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, conditional/unconditional CALL/RET, memory writes and persistent HLT status confirmed in %0d cycles", cycles);
         $finish;
     end
 endmodule
