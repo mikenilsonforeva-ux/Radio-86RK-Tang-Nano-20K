@@ -7,6 +7,7 @@ module tb_cpu_smoke;
     reg reset = 1;
     reg cpu_enable = 1;
     reg irq = 0;
+    reg bus_ready = 0;
 
     wire [15:0] bus_addr;
     wire [7:0] bus_wdata;
@@ -20,6 +21,9 @@ module tb_cpu_smoke;
     reg [7:0] mem [0:65535];
     integer i;
     integer cycles;
+    reg [15:0] stalled_addr;
+    reg [7:0] stalled_wdata;
+    reg stalled_we;
 
     radio86rk_cpu dut (
         .clk(clk),
@@ -36,9 +40,9 @@ module tb_cpu_smoke;
         .interrupt_enable(interrupt_enable)
     );
 
-    // Simple zero-wait-state unified memory model.
+    // Unified-memory model with an externally controlled READY/ACK.
     assign bus_rdata = mem[bus_addr];
-    assign bus_ack = bus_req;
+    assign bus_ack = bus_req & bus_ready;
 
     always @(posedge clk) begin
         if (!reset && bus_req && bus_we && bus_ack)
@@ -93,21 +97,50 @@ module tb_cpu_smoke;
         mem[16'h001D] = 8'h76;
 
         repeat (8) @(posedge clk);
+        @(negedge clk);
         reset = 0;
 
+        // Deliberately stall the first bus cycle. Address/control/data must
+        // remain stable until ACK is returned.
+        wait (bus_req === 1'b1);
+        stalled_addr = bus_addr;
+        stalled_wdata = bus_wdata;
+        stalled_we = bus_we;
+
+        repeat (4) begin
+            @(negedge clk);
+            if (bus_req !== 1'b1 ||
+                bus_addr !== stalled_addr ||
+                bus_we !== stalled_we ||
+                (stalled_we && bus_wdata !== stalled_wdata)) begin
+                $display("FAIL: CPU bus request changed while waiting for ACK");
+                $fatal(1);
+            end
+        end
+
+        bus_ready = 1;
+
+        // Wait for the core's HLT cycle tag, not merely the last memory write.
         cycles = 0;
-        while (cycles < 2000 && (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A || mem[16'h2002] !== 8'h00)) begin
+        while (cycles < 2000 && cycle_tags[5] !== 1'b1) begin
             @(posedge clk);
             cycles = cycles + 1;
         end
 
-        if (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A || mem[16'h2002] !== 8'h00) begin
+        if (cycle_tags[5] !== 1'b1) begin
+            $display("FAIL: CPU did not enter HLT within 2000 cycles");
+            $fatal(1);
+        end
+
+        if (mem[16'h2000] !== 8'h46 ||
+            mem[16'h2001] !== 8'h5A ||
+            mem[16'h2002] !== 8'h00) begin
             $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h]=00h; got %02x, %02x, %02x",
                      mem[16'h2000], mem[16'h2001], mem[16'h2002]);
             $fatal(1);
         end
 
-        $display("PASS: CPU arithmetic, stack, conditional jump and memory writes completed in %0d cycles", cycles);
+        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, memory writes and HLT completed in %0d cycles", cycles);
         $finish;
     end
 endmodule
