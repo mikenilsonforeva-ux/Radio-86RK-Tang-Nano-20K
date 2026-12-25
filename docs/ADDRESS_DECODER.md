@@ -37,11 +37,11 @@ Sources:
 
 ## Verification
 
-GitHub Actions workflow **Address decoder test**, run #7, passed:
+GitHub Actions workflow **Address decoder test**, run #15, passed:
 - all four peripheral windows;
 - shared D2/D17 top window and read/write distinction;
 - 16/32 KiB RAM boundaries;
-- low reset overlay and normal `F800h` ROM mapping;
+- low reset overlay overrides the low RAM window, RAM is restored after overlay release, and normal `F800h` ROM mapping;
 - overlay re-arming on reset.
 
 Expected result:
