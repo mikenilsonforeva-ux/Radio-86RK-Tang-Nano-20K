@@ -22,6 +22,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
 - [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
+- [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
 - [Component and datasheet index](docs/COMPONENTS.md)
 - [Tang Nano 20K board resources](docs/TANG_NANO_20K.md)
 - [Research and source policy](docs/RESEARCH_METHOD.md)
