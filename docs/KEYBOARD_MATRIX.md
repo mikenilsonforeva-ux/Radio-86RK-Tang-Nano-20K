@@ -30,8 +30,9 @@ switch matrix. matrix_keys_i[PB_row * 8 + PA_column] represents a closed
 normally-open contact. For each PB row, any closed key whose PA column is
 currently driven low pulls that PB bit low. Otherwise PB remains high.
 
-The model does not decode key legends or generate character codes. Those
-functions remain in the monitor/software layer.
+The electrical RTL module does not decode key legends or generate character
+codes. Those functions remain in the monitor/software layer. A separate
+testbench reference model verifies the original monitor's base scan-code mapping.
 
 Port C mapping used by the model:
 
@@ -73,13 +74,16 @@ and verifies PC0/PC3 output signals.
 The RTL uses a neutral electrical coordinate system: PB selects the row and
 PA selects the column. The source-derived key legend map and the original
 monitor's scan order are documented in [KEYBOARD_LAYOUT.md](KEYBOARD_LAYOUT.md).
+The monitor's coordinate-to-code tables, character-key formula and special
+space code are documented in [KEYBOARD_SCANCODES.md](KEYBOARD_SCANCODES.md).
 The standalone matrix test checks representative coordinates for digit 3
 (PA2/PB3), left arrow (PA1/PB4), and space (PA7/PB7).
 
 It also runs a testbench-only polling model matching the monitor's scan order:
 PA7 down to PA0, then PB7 down to PB0 for the first active row. It verifies
 idle detection and simultaneous-key priority (first selected PA column, then
-first active PB row). This is a verification model, not additional hardware:
+first active PB row). The same testbench checks both dedicated control-key
+scan-code tables, the PA2..PA7 character-code formula and the special space code. This is a verification model, not additional hardware:
 the real monitor performs this polling through the PPI.
 
 The key legend map does not claim a physical connector pin numbering. A
