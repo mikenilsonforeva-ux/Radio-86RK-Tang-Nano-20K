@@ -1,0 +1,36 @@
+name: BRAM test
+
+concurrency:
+  group: bram-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_bram.sh"
+      - ".github/workflows/bram.yml"
+  pull_request:
+    paths:
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_bram.sh"
+      - ".github/workflows/bram.yml"
+  workflow_dispatch:
+
+jobs:
+  bram:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run BRAM test
+        timeout-minutes: 1
+        run: bash scripts/run_bram.sh
