@@ -55,29 +55,59 @@ module tb_cpu_smoke;
         for (i = 0; i < 65536; i = i + 1)
             mem[i] = 8'h00;
 
-        // MVI A,42h ; STA 2000h ; HLT
-        mem[16'h0000] = 8'h3E;
-        mem[16'h0001] = 8'h42;
-        mem[16'h0002] = 8'h32;
-        mem[16'h0003] = 8'h00;
-        mem[16'h0004] = 8'h20;
-        mem[16'h0005] = 8'h76;
+        // LXI SP,FF00h
+        // MVI A,12h ; MVI B,34h ; ADD B ; PUSH PSW
+        // MVI A,00h ; POP PSW ; STA 2000h
+        // XRA A ; JZ 0018h (skip the MVI A,99h)
+        // MVI A,99h ; STA 2001h
+        // MVI A,5Ah ; STA 2001h ; HLT
+        mem[16'h0000] = 8'h31;
+        mem[16'h0001] = 8'h00;
+        mem[16'h0002] = 8'hFF;
+        mem[16'h0003] = 8'h3E;
+        mem[16'h0004] = 8'h12;
+        mem[16'h0005] = 8'h06;
+        mem[16'h0006] = 8'h34;
+        mem[16'h0007] = 8'h80;
+        mem[16'h0008] = 8'hF5;
+        mem[16'h0009] = 8'h3E;
+        mem[16'h000A] = 8'h00;
+        mem[16'h000B] = 8'hF1;
+        mem[16'h000C] = 8'h32;
+        mem[16'h000D] = 8'h00;
+        mem[16'h000E] = 8'h20;
+        mem[16'h000F] = 8'hAF;
+        mem[16'h0010] = 8'hCA;
+        mem[16'h0011] = 8'h18;
+        mem[16'h0012] = 8'h00;
+        mem[16'h0013] = 8'h3E;
+        mem[16'h0014] = 8'h99;
+        mem[16'h0015] = 8'h32;
+        mem[16'h0016] = 8'h01;
+        mem[16'h0017] = 8'h20;
+        mem[16'h0018] = 8'h3E;
+        mem[16'h0019] = 8'h5A;
+        mem[16'h001A] = 8'h32;
+        mem[16'h001B] = 8'h01;
+        mem[16'h001C] = 8'h20;
+        mem[16'h001D] = 8'h76;
 
         repeat (8) @(posedge clk);
         reset = 0;
 
         cycles = 0;
-        while (cycles < 2000 && mem[16'h2000] !== 8'h42) begin
+        while (cycles < 2000 && (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A)) begin
             @(posedge clk);
             cycles = cycles + 1;
         end
 
-        if (mem[16'h2000] !== 8'h42) begin
-            $display("FAIL: expected RAM[2000h]=42h, got %02x", mem[16'h2000]);
+        if (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A) begin
+            $display("FAIL: expected RAM[2000h]=46h and RAM[2001h]=5Ah, got %02x and %02x",
+                     mem[16'h2000], mem[16'h2001]);
             $fatal(1);
         end
 
-        $display("PASS: CPU fetched instructions and wrote 42h to 2000h in %0d cycles", cycles);
+        $display("PASS: CPU arithmetic, stack, conditional jump and memory writes completed in %0d cycles", cycles);
         $finish;
     end
 endmodule
