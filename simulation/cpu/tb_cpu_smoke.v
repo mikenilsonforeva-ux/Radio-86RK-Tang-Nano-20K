@@ -195,8 +195,10 @@ module tb_cpu_smoke;
             mem[16'h2005] !== 8'h00 ||
             mem[16'h2006] !== 8'h00 ||
             mem[16'h2007] !== 8'h66) begin
-            $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h..2006h]=00h and RAM[2007h]=66h; got %02x, %02x, %02x",
-                     mem[16'h2000], mem[16'h2001], mem[16'h2002]);
+            $display("FAIL: expected 2000h=46h, 2001h=5Ah, 2002h..2006h=00h, 2007h=66h");
+            $display("      got 2000h=%02x 2001h=%02x 2002h=%02x 2003h=%02x 2004h=%02x 2005h=%02x 2006h=%02x 2007h=%02x",
+                     mem[16'h2000], mem[16'h2001], mem[16'h2002], mem[16'h2003],
+                     mem[16'h2004], mem[16'h2005], mem[16'h2006], mem[16'h2007]);
             $fatal(1);
         end
 
