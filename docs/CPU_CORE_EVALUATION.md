@@ -25,7 +25,7 @@
 - приложить копию/ссылку на CC-BY 3.0;
 - не заявлять авторство исходного CPU core.
 
-Исходник уже скопирован в rtl/cpu8080/vm80_wb.v с сохранением авторского заголовка; SHA исходного blob зафиксирован в docs/THIRD_PARTY.md. Добавлены wrapper rtl/cpu8080/radio86rk_cpu.v, smoke test simulation/cpu/tb_cpu_smoke.v и скрипт scripts/run_cpu_smoke.sh. Само наличие этих файлов не означает, что ядро уже прошло тесты этого проекта: локальный запуск и CI пока не подтверждены.
+Исходник уже скопирован в rtl/cpu8080/vm80_wb.v с сохранением авторского заголовка; SHA исходного blob зафиксирован в docs/THIRD_PARTY.md. Добавлены wrapper rtl/cpu8080/radio86rk_cpu.v, smoke test simulation/cpu/tb_cpu_smoke.v и скрипт scripts/run_cpu_smoke.sh. Первый GitHub Actions запуск прошёл успешно: короткая программа MVI A,42h / STA 2000h / HLT записала 42h по адресу 2000h за 21 цикл симуляции. Это подтверждает базовый fetch/decode/write путь, но не полную совместимость. Более поздние изменения тестового стенда (watchdog и ускорение модели RAM) ещё ожидают отдельного завершения CI.
 
 ### Особенности интеграции с Радио-86РК
 
@@ -48,6 +48,6 @@
 
 ## Решение на текущем этапе
 
-**Статус: vendored candidate; integration scaffold added; validation pending.**
+**Статус: vendored candidate; basic smoke test passed; full validation pending.**
 
 Он предпочтительнее разработки CPU с нуля на первом этапе, поскольку уже имеет проверенную 8080-совместимую реализацию и Wishbone-интерфейс. Финальное принятие — только после независимой симуляции и тестов в этом репозитории.
