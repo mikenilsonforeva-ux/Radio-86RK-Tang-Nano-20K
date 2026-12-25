@@ -1,4 +1,4 @@
-\`timescale 1ns/1ps
+`timescale 1ns/1ps
 
 module tb_keyboard_matrix;
     reg [7:0] pa_o = 8'hFF;
