@@ -20,4 +20,4 @@ iverilog -g2012 -Wall -s tb_cpu_smoke \
   "$ROOT/rtl/cpu8080/radio86rk_cpu.v" \
   "$ROOT/simulation/cpu/tb_cpu_smoke.v"
 
-vvp "$BUILD_DIR/tb_cpu_smoke.vvp"
+timeout 30s vvp "$BUILD_DIR/tb_cpu_smoke.vvp"
