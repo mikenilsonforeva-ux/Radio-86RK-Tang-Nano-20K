@@ -1,6 +1,7 @@
 // Radio-86RK CPU wrapper around the CC-BY-3.0 vm80_wb core.
 // The wrapper exposes a unified 16-bit memory bus. Peripheral registers
 // are expected to be decoded in the same address space as RAM/ROM.
+`timescale 1ns/1ps
 module radio86rk_cpu (
     input  wire        clk,
     input  wire        reset,
