@@ -1,4 +1,4 @@
-\`timescale 1ns/1ps
+`timescale 1ns/1ps
 
 // Radio-86RK D20 keyboard/tape electrical model.
 // PA lines are active-low scan outputs; PB rows are pulled high.
