@@ -1,0 +1,27 @@
+name: PPI 8255 simulation
+
+on:
+  push:
+    paths:
+      - "rtl/ppi8255/**"
+      - "simulation/ppi8255/**"
+      - "scripts/run_ppi8255.sh"
+      - ".github/workflows/ppi8255.yml"
+  pull_request:
+    paths:
+      - "rtl/ppi8255/**"
+      - "simulation/ppi8255/**"
+      - "scripts/run_ppi8255.sh"
+      - ".github/workflows/ppi8255.yml"
+  workflow_dispatch:
+
+jobs:
+  ppi8255:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run PPI test
+        run: bash scripts/run_ppi8255.sh
