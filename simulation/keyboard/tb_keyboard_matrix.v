@@ -14,6 +14,8 @@ module tb_keyboard_matrix;
     wire [7:0] pc_i;
     wire tape_out;
     wire ruslat_led;
+    integer scan_column;
+    integer scan_row;
 
     radio86rk_keyboard_matrix dut (
         .port_a_o(pa_o), .port_a_oe(pa_oe),
@@ -32,6 +34,37 @@ module tb_keyboard_matrix;
         begin
             $display("FAIL: %0s", message);
             $fatal(1);
+        end
+    endtask
+
+    // Testbench-only model of the original monitor's polling order:
+    // PA7 down to PA0, then the first active PB row from PB7 down to PB0.
+    task monitor_scan_first_key;
+        output integer found_column;
+        output integer found_row;
+        integer c;
+        integer r;
+        reg found;
+        begin
+            found_column = -1;
+            found_row = -1;
+            found = 1'b0;
+            pa_oe = 8'hFF;
+            for (c = 7; c >= 0; c = c - 1) begin
+                if (!found) begin
+                    pa_o = ~(8'h01 << c);
+                    #1;
+                    if (pb_i !== 8'hFF) begin
+                        for (r = 7; r >= 0; r = r - 1) begin
+                            if (!found && !pb_i[r]) begin
+                                found_column = c;
+                                found_row = r;
+                                found = 1'b1;
+                            end
+                        end
+                    end
+                end
+            end
         end
     endtask
 
@@ -113,6 +146,28 @@ module tb_keyboard_matrix;
         pa_o = 8'h7F;
         #1;
         if (pb_i !== 8'h7F) fail("space coordinate PA7/PB7 mismatch");
+
+        // Exercise the monitor's complete polling order, not just electrical
+        // closure. No key returns (-1,-1); simultaneous keys resolve by scan
+        // priority (highest PA first, then highest PB within that column).
+        keys = 64'h0;
+        monitor_scan_first_key(scan_column, scan_row);
+        if (scan_column != -1 || scan_row != -1)
+            fail("monitor scan must report no key on an idle matrix");
+
+        keys = 64'h0;
+        keys[3*8+2] = 1'b1; // digit 3: PA2/PB3
+        keys[1*8+7] = 1'b1; // another key: PA7/PB1
+        monitor_scan_first_key(scan_column, scan_row);
+        if (scan_column != 7 || scan_row != 1)
+            fail("monitor scan must prioritize PA7 before PA2");
+
+        keys = 64'h0;
+        keys[3*8+2] = 1'b1; // PB3
+        keys[6*8+2] = 1'b1; // PB6 wins within selected PA2
+        monitor_scan_first_key(scan_column, scan_row);
+        if (scan_column != 2 || scan_row != 6)
+            fail("monitor scan PB row priority mismatch");
 
         $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates, PB pull-ups, modifiers, shared tape input and PC outputs");
         $finish;
