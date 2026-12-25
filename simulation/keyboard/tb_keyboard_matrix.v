@@ -107,6 +107,48 @@ module tb_keyboard_matrix;
         end
     endfunction
 
+    // Testbench-only model of the original monitor's modifier stage.
+    // ctrl_pressed, shift_pressed and rus_mode are semantic states (pressed=1),
+    // not the active-low electrical PC pin levels.
+    function [7:0] monitor_modified_keycode;
+        input integer column;
+        input integer row;
+        input ctrl_pressed;
+        input shift_pressed;
+        input rus_mode;
+        reg [7:0] code;
+        reg [7:0] masked_code;
+        begin
+            code = monitor_base_keycode(column, row);
+
+            // The original monitor returns control-column keys immediately;
+            // space also has an early return before modifier processing.
+            if ((column <= 1) || ((column == 7) && (row == 7))) begin
+                monitor_modified_keycode = code;
+            end else if (ctrl_pressed && (code >= 8'h40)) begin
+                // [УС]: clear the upper three bits for alphabetic-range codes.
+                monitor_modified_keycode = code & 8'h1F;
+            end else begin
+                if (rus_mode && (code >= 8'h40))
+                    code = code | 8'h20;
+
+                if (shift_pressed) begin
+                    if (code >= 8'h40) begin
+                        // [СС] toggles the Latin/Russian alphabet bit.
+                        code = code ^ 8'h20;
+                    end else begin
+                        // [СС] symbol/control transform from the original routine.
+                        masked_code = code & 8'h2F;
+                        if (masked_code >= 8'h0C)
+                            masked_code = masked_code ^ 8'h10;
+                        code = masked_code;
+                    end
+                end
+                monitor_modified_keycode = code;
+            end
+        end
+    endfunction
+
     initial begin
         // Force a time-zero input transition so combinational logic settles
         // deterministically in simulators when regs use declaration init.
@@ -227,7 +269,40 @@ module tb_keyboard_matrix;
             monitor_base_keycode(7, 7) !== 8'h20)
             fail("PA2..PA7 character scan-code formula mismatch");
 
-        $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates and monitor scan-code translation, PB pull-ups, modifiers, shared tape input and PC outputs");
+        // Verify modifier behavior against the original monitor's in_key path.
+        // PA4/PB0 is a letter-range key with base code 40h.
+        if (monitor_modified_keycode(4, 0, 0, 0, 0) !== 8'h40)
+            fail("unmodified Latin key code mismatch");
+        if (monitor_modified_keycode(4, 0, 0, 0, 1) !== 8'h60)
+            fail("RUS mode must set bit 5 for alphabetic keys");
+        if (monitor_modified_keycode(4, 0, 0, 1, 0) !== 8'h60)
+            fail("SS must toggle alphabetic key code bit 5");
+        if (monitor_modified_keycode(4, 0, 0, 1, 1) !== 8'h40)
+            fail("RUS plus SS must cancel the alphabetic bit toggle");
+        if (monitor_modified_keycode(4, 0, 1, 0, 1) !== 8'h00 ||
+            monitor_modified_keycode(4, 0, 1, 1, 0) !== 8'h00)
+            fail("US must take priority and map alphabetic-range codes to control codes");
+
+        // PA1/PB3 is Backspace (7Fh), the one PA1 table entry that proceeds
+        // through modifier processing instead of returning as a control key.
+        if (monitor_modified_keycode(1, 3, 0, 0, 0) !== 8'h7F ||
+            monitor_modified_keycode(1, 3, 1, 0, 0) !== 8'h1F)
+            fail("US handling of Backspace mismatch");
+
+        // Shift symbol transformation: PA3/PB4 has base code 3Ch and follows
+        // the original ANI 2Fh / threshold 0Ch / XOR 10h sequence.
+        if (monitor_modified_keycode(3, 4, 0, 0, 0) !== 8'h3C ||
+            monitor_modified_keycode(3, 4, 0, 1, 0) !== 8'h3C)
+            fail("SS punctuation transform mismatch");
+
+        // Dedicated control keys and space bypass modifier conversion in the
+        // original monitor, even while all modifiers are held.
+        if (monitor_modified_keycode(0, 3, 1, 1, 1) !== 8'h00 ||
+            monitor_modified_keycode(1, 4, 1, 1, 1) !== 8'h08 ||
+            monitor_modified_keycode(7, 7, 1, 1, 1) !== 8'h20)
+            fail("control-key or space modifier bypass mismatch");
+
+        $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates and monitor scan-code and modifier translation, PB pull-ups, modifiers, shared tape input and PC outputs");
         $finish;
     end
 endmodule
