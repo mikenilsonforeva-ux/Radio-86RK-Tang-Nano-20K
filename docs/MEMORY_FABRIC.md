@@ -24,7 +24,7 @@ The fabric supports reads and writes from both masters. The current BRAM range i
 
 ## Verification
 
-GitHub Actions workflow **Memory fabric test**, run #1, passed.
+GitHub Actions workflow **Memory fabric test**, run #17, passed.
 
 The test verifies:
 - simultaneous CPU read and DMA write to the same address;
