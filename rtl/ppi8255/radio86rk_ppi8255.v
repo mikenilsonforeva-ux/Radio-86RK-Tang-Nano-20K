@@ -90,6 +90,11 @@ module radio86rk_ppi8255 (
                                         // Mode-set: store the full word. This
                                         // implementation supports Mode 0 only.
                                         control_word <= wdata;
+                                        // A mode-set command resets all output latches.
+                                        port_a_o <= 8'h00;
+                                        port_b_o <= 8'h00;
+                                        port_c_latch <= 8'h00;
+                                        port_c_o <= 8'h00;
                                     end else begin
                                         // BSR: D3:D1 select PC bit, D0 sets
                                         // (1) or resets (0) that bit.
