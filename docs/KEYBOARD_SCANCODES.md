@@ -51,16 +51,39 @@ Examples:
 - PA6/PB0..PB7: 50h..57h.
 - PA7/PB0..PB6: 58h..5Eh; PA7/PB7: 20h (space).
 
-## Modifier processing is a separate stage
+## Modifier processing (original 32 KiB monitor)
 
-The original monitor applies [УС] (PC6), [СС] (PC5) and the RUS/LAT
-state after obtaining the base scan code. Their effects depend on whether
-the key is a letter, a symbol, a control key or space. The electrical matrix
-RTL only exposes the modifier pin levels; it does not translate characters.
+The original `in_key` routine applies modifier state after obtaining a base
+scan code. The hardware contacts are active-low: [СС] is PC5, [УС] is PC6,
+and [РУС/ЛАТ] is PC7. The monitor stores the persistent layout state in
+`kbd_rus`; its `kbd_state` routine toggles that state after the RUS/LAT key
+has passed the debounce/hold path and is released. The translation model
+therefore accepts the current `rus_mode` state as an input; it does not
+simulate the debounce or the physical key's press/release timing.
 
-This repository's testbench models and checks the base coordinate-to-code
-conversion. It does not claim to implement the monitor's complete modifier,
-debounce, key-repeat or character-input routines.
+The source-derived translation order is:
+
+1. PA0 control keys and PA1 control keys return directly, without modifier
+   conversion. PA1/PB3 (ЗБ / Backspace, code 7Fh) is the exception and proceeds
+   through the modifier path. Space (PA7/PB7, code 20h) also returns early.
+2. If [УС] is pressed and the code is at least 40h, the monitor returns
+   `code & 1Fh`. This takes priority over RUS and [СС].
+3. Otherwise, when the stored RUS mode is active, codes at or above 40h have
+   bit 5 set (`code | 20h`).
+4. If [СС] is pressed, codes at or above 40h have bit 5 toggled
+   (`code ^ 20h`). For lower codes the original routine applies
+   `code & 2Fh`, then toggles bit 4 when that masked value is at least 0Ch.
+
+For the ordinary PA2..PA7 letter range, RUS mode and [СС] therefore act as
+opposite bit-5 transformations; pressing both cancels the transformation.
+[УС] converts the alphabetic range to 00h..1Fh control codes. Backspace is
+also affected because its 7Fh code enters this path. The special control-key
+tables and space bypass it.
+
+The electrical matrix RTL only exposes modifier pin levels; it does not
+translate characters. The testbench includes a reference function for the
+base mapping and the modifier stage, but not the complete monitor debounce,
+key-repeat, RUS/LAT key timing, or input-buffer routines.
 
 ## Verification
 
