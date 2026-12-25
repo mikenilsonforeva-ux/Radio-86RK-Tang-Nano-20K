@@ -19,6 +19,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [History and origin](docs/HISTORY.md)
 - [Original architecture](docs/ARCHITECTURE.md)
 - [CPU core evaluation](docs/CPU_CORE_EVALUATION.md)
+- [Third-party source attribution](docs/THIRD_PARTY.md)
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
@@ -38,6 +39,10 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - `simulation/` — testbenches and reference tests.
 - `constraints/` — Tang Nano 20K pin and timing constraints.
 - `gowin/` — Gowin project files.
+
+## Initial CPU simulation
+
+A third-party 8080 Wishbone core has been vendored with its CC-BY 3.0 attribution. A project-specific unified-memory-bus wrapper and a minimal CPU smoke test are present. They have not yet been run in the user's Ubuntu environment. After cloning, run `bash scripts/run_cpu_smoke.sh` (requires Icarus Verilog).
 
 ## Research discipline
 
