@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760">
+<defs><style>
+.t{font: bold 22px sans-serif;fill:#172033}.s{font:16px sans-serif;fill:#263247}.h{font:bold 18px sans-serif;fill:#172033}
+.b{fill:#eef4fb;stroke:#315b86;stroke-width:2;rx:12}.p{fill:#f4f1fb;stroke:#69529a;stroke-width:2;rx:12}.m{fill:#edf7ef;stroke:#3b8050;stroke-width:2;rx:12}.v{fill:#fff4e8;stroke:#a66a22;stroke-width:2;rx:12}
+.l{stroke:#374151;stroke-width:3;fill:none}.d{stroke:#374151;stroke-width:2;fill:none;stroke-dasharray:8 6}
+</style></defs>
+<rect width="1200" height="760" fill="#ffffff"/>
+<text x="600" y="42" text-anchor="middle" class="t">Радио-86РК — реконструкция функциональной структуры</text>
+<text x="600" y="70" text-anchor="middle" class="s">Авторская схема по описанию и рисункам книги «Домашний компьютер», 1989, рис. 2.1–2.3</text>
+<rect x="430" y="105" width="340" height="100" class="b"/>
+<text x="600" y="143" text-anchor="middle" class="h">КР580ИК80А / Intel 8080</text>
+<text x="600" y="173" text-anchor="middle" class="s">CPU • 8-bit data • 16-bit address</text>
+<rect x="60" y="115" width="270" height="90" class="p"/>
+<text x="195" y="151" text-anchor="middle" class="h">КР580ГФ24</text>
+<text x="195" y="179" text-anchor="middle" class="s">Clock / reset / ready</text>
+<path d="M330 160 H430" class="l"/>
+<text x="380" y="145" text-anchor="middle" class="s">Φ1 / Φ2</text>
+<rect x="60" y="295" width="270" height="115" class="m"/>
+<text x="195" y="335" text-anchor="middle" class="h">ОЗУ К565РУ3А</text>
+<text x="195" y="365" text-anchor="middle" class="s">16 или 32 Кбайт DRAM</text>
+<text x="195" y="389" text-anchor="middle" class="s">экранная область в ОЗУ</text>
+<rect x="430" y="295" width="340" height="115" class="v"/>
+<text x="600" y="335" text-anchor="middle" class="h">КР580ВГ75</text>
+<text x="600" y="365" text-anchor="middle" class="s">Контроллер алфавитно-цифрового дисплея</text>
+<text x="600" y="389" text-anchor="middle" class="s">две строки буферов по 80 символов</text>
+<rect x="870" y="295" width="270" height="115" class="v"/>
+<text x="1005" y="335" text-anchor="middle" class="h">КР580ИК57*</text>
+<text x="1005" y="365" text-anchor="middle" class="s">Контроллер ПДП</text>
+<text x="1005" y="389" text-anchor="middle" class="s">запросы DRQ / DACK</text>
+<rect x="60" y="525" width="270" height="100" class="m"/>
+<text x="195" y="563" text-anchor="middle" class="h">К573РФ5</text>
+<text x="195" y="593" text-anchor="middle" class="s">ПЗУ монитора • 2 Кбайт</text>
+<rect x="430" y="525" width="340" height="100" class="p"/>
+<text x="600" y="563" text-anchor="middle" class="h">К573РФ1</text>
+<text x="600" y="593" text-anchor="middle" class="s">ПЗУ знакогенератора • 1 Кбайт</text>
+<rect x="870" y="525" width="270" height="100" class="p"/>
+<text x="1005" y="563" text-anchor="middle" class="h">КР580ИК55</text>
+<text x="1005" y="593" text-anchor="middle" class="s">Клавиатура / кассета / I/O</text>
+<path d="M600 205 V245 H195 V295" class="l"/>
+<path d="M600 205 V295" class="l"/>
+<path d="M770 155 H1005 V295" class="d"/>
+<path d="M1005 410 V455 H195 V410" class="d"/>
+<path d="M330 350 H430" class="l"/>
+<path d="M600 410 V525" class="l"/>
+<path d="M430 155 H330" class="d"/>
+<path d="M600 205 V245 H1005 V525" class="d"/>
+<path d="M430 155 H390 V575 H330" class="d"/>
+<text x="600" y="690" text-anchor="middle" class="s">Сплошные линии: основные функциональные связи • Пунктир: управляющие / DMA-связи</text>
+<text x="600" y="720" text-anchor="middle" class="s">* Обозначение контроллера ПДП подлежит окончательной сверке с графическим оригиналом схемы.</text>
+</svg>
