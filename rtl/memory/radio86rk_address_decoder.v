@@ -38,7 +38,7 @@ module radio86rk_address_decoder #(
     assign normal_rom_window = (bus_addr[15:11] == 5'b11111);
     assign ram_address_valid = (bus_addr[15:RAM_ADDR_WIDTH] == {(16-RAM_ADDR_WIDTH){1'b0}});
 
-    assign ram_select = ram_address_valid;
+    assign ram_select = ram_address_valid && !(boot_overlay_active && low_boot_window);
 
     // D2 and D17 share the top 8 KiB decode block:
     // D2 is write-selected, while D17 is read-selected.
