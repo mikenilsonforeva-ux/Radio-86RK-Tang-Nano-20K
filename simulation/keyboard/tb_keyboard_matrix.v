@@ -123,7 +123,8 @@ module tb_keyboard_matrix;
 
             // The original monitor returns control-column keys immediately;
             // space also has an early return before modifier processing.
-            if ((column <= 1) || ((column == 7) && (row == 7))) begin
+            if (((column <= 1) && !((column == 1) && (row == 3))) ||
+                ((column == 7) && (row == 7))) begin
                 monitor_modified_keycode = code;
             end else if (ctrl_pressed && (code >= 8'h40)) begin
                 // [УС]: clear the upper three bits for alphabetic-range codes.
