@@ -1,0 +1,40 @@
+name: Integrated system boot test
+
+concurrency:
+  group: system-boot-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/cpu8080/**"
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_system_boot.sh"
+      - ".github/workflows/system-boot.yml"
+  pull_request:
+    paths:
+      - "rtl/cpu8080/**"
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "simulation/memory/**"
+      - "scripts/run_system_boot.sh"
+      - ".github/workflows/system-boot.yml"
+  workflow_dispatch:
+
+jobs:
+  system-boot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run integrated system boot test
+        timeout-minutes: 1
+        run: bash scripts/run_system_boot.sh
