@@ -63,8 +63,11 @@ module tb_cpu_smoke;
         // MVI A,12h ; MVI B,34h ; ADD B ; PUSH PSW
         // MVI A,00h ; POP PSW ; STA 2000h
         // XRA A ; JZ 0018h (skip MVI A,99h and STA 2002h)
-        // MVI A,99h ; STA 2002h
-        // MVI A,5Ah ; STA 2001h ; HLT
+        // MVI A,5Ah ; STA 2001h
+        // MVI A,FFh ; ADI 01h ; JC 0029h (skip failure marker)
+        // DAA ; STA 2007h (expect 66h after FFh + 01h)
+        // XRA A ; JZ 0036h ; JPE 003Eh ; MVI A,80h ; ORA A ; JM 0049h
+        // Each untaken conditional branch would write EEh to a marker byte.
         mem[16'h0000] = 8'h31;
         mem[16'h0001] = 8'h00;
         mem[16'h0002] = 8'hFF;
@@ -94,7 +97,51 @@ module tb_cpu_smoke;
         mem[16'h001A] = 8'h32;
         mem[16'h001B] = 8'h01;
         mem[16'h001C] = 8'h20;
-        mem[16'h001D] = 8'h76;
+        mem[16'h001D] = 8'h3E;
+        mem[16'h001E] = 8'hFF;
+        mem[16'h001F] = 8'hC6;
+        mem[16'h0020] = 8'h01;
+        mem[16'h0021] = 8'hDA;
+        mem[16'h0022] = 8'h29;
+        mem[16'h0023] = 8'h00;
+        mem[16'h0024] = 8'h3E;
+        mem[16'h0025] = 8'hEE;
+        mem[16'h0026] = 8'h32;
+        mem[16'h0027] = 8'h03;
+        mem[16'h0028] = 8'h20;
+        mem[16'h0029] = 8'h27;
+        mem[16'h002A] = 8'h32;
+        mem[16'h002B] = 8'h07;
+        mem[16'h002C] = 8'h20;
+        mem[16'h002D] = 8'hAF;
+        mem[16'h002E] = 8'hCA;
+        mem[16'h002F] = 8'h36;
+        mem[16'h0030] = 8'h00;
+        mem[16'h0031] = 8'h3E;
+        mem[16'h0032] = 8'hEE;
+        mem[16'h0033] = 8'h32;
+        mem[16'h0034] = 8'h04;
+        mem[16'h0035] = 8'h20;
+        mem[16'h0036] = 8'hEA;
+        mem[16'h0037] = 8'h3E;
+        mem[16'h0038] = 8'h00;
+        mem[16'h0039] = 8'h3E;
+        mem[16'h003A] = 8'hEE;
+        mem[16'h003B] = 8'h32;
+        mem[16'h003C] = 8'h05;
+        mem[16'h003D] = 8'h20;
+        mem[16'h003E] = 8'h3E;
+        mem[16'h003F] = 8'h80;
+        mem[16'h0040] = 8'hB7;
+        mem[16'h0041] = 8'hFA;
+        mem[16'h0042] = 8'h49;
+        mem[16'h0043] = 8'h00;
+        mem[16'h0044] = 8'h3E;
+        mem[16'h0045] = 8'hEE;
+        mem[16'h0046] = 8'h32;
+        mem[16'h0047] = 8'h06;
+        mem[16'h0048] = 8'h20;
+        mem[16'h0049] = 8'h76;
 
         repeat (8) @(posedge clk);
         @(negedge clk);
@@ -142,13 +189,18 @@ module tb_cpu_smoke;
 
         if (mem[16'h2000] !== 8'h46 ||
             mem[16'h2001] !== 8'h5A ||
-            mem[16'h2002] !== 8'h00) begin
-            $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h]=00h; got %02x, %02x, %02x",
+            mem[16'h2002] !== 8'h00 ||
+            mem[16'h2003] !== 8'h00 ||
+            mem[16'h2004] !== 8'h00 ||
+            mem[16'h2005] !== 8'h00 ||
+            mem[16'h2006] !== 8'h00 ||
+            mem[16'h2007] !== 8'h66) begin
+            $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h..2006h]=00h and RAM[2007h]=66h; got %02x, %02x, %02x",
                      mem[16'h2000], mem[16'h2001], mem[16'h2002]);
             $fatal(1);
         end
 
-        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, memory writes and persistent HLT status confirmed in %0d cycles", cycles);
+        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, carry/zero/parity/sign flags, DAA, memory writes and persistent HLT status confirmed in %0d cycles", cycles);
         $finish;
     end
 endmodule
