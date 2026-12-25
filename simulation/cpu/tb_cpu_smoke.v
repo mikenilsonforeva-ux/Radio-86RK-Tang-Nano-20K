@@ -48,6 +48,12 @@ module tb_cpu_smoke;
     end
 
     initial begin
+        #100000;
+        $display("FAIL: simulation watchdog expired");
+        $fatal(1);
+    end
+
+    initial begin
         for (i = 0; i < 65536; i = i + 1)
             mem[i] = 8'h00;
 
