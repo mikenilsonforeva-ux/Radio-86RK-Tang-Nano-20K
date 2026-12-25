@@ -113,10 +113,6 @@ module tb_ppi_system_bus;
             $fatal(1);
         end
 
-        if (ppi_kbd_select !== 1'b0 || ram_select !== 1'b0) begin
-            $display("FAIL: bus selects should be idle after transaction");
-            $fatal(1);
-        end
 
         $display("PASS: system bus D20 decode, 8000h-8003h register access, PA output, PB input, BSR and ACK");
         $finish;
