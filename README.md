@@ -62,17 +62,13 @@ Dedicated workflows also pass for:
 - synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping;
 - end-to-end CPU boot, RAM write/read/compare and DMA readback.
 
-Run all local tests from the repository root:
+Run the complete local regression from the repository root:
 
 ```bash
-bash scripts/run_cpu_smoke.sh
-bash scripts/run_bus_arbiter.sh
-bash scripts/run_bram.sh
-bash scripts/run_memory_fabric.sh
-bash scripts/run_address_decoder.sh
-bash scripts/run_monitor_rom_overlay.sh
-bash scripts/run_system_boot.sh
+bash scripts/run_all_tests.sh
 ```
+
+Individual test scripts are also available under `scripts/`.
 
 All scripts require Icarus Verilog (`sudo apt install iverilog` on Ubuntu).
 
