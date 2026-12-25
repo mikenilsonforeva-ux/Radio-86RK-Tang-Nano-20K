@@ -4,7 +4,7 @@ FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed Tan
 
 ## Project status
 
-**Phase 2 — CPU, memory, address decode and initial peripheral foundation.**
+**Phase 2 — CPU, memory and address decode foundation.**
 
 Implemented and passing directed Icarus Verilog tests:
 
@@ -14,12 +14,9 @@ Implemented and passing directed Icarus Verilog tests:
 - initial CPU/DMA shared low-memory fabric;
 - original peripheral address-window decoder;
 - 2 KiB monitor ROM model with reset-time low-address overlay;
-- integrated CPU/ROM/RAM/DMA system bus and synthetic boot program starting with `JMP F803h`;
-- generic КР580ИК55 / 8255-compatible mode-0 PPI register core, including BSR and mixed Port C directions;
-- dual-PPI fabric for keyboard D20 (`8000h`) and expansion D14 (`A000h`) with independent register state;
-- electrical 8×8 active-low keyboard matrix model with pull-up return lines.
+- integrated CPU/ROM/RAM/DMA system bus and synthetic boot program starting with `JMP F803h`.
 
-The original monitor ROM image is not included. The PPI core is a generic mode-0 foundation; keyboard key-code translation/debounce/modifiers, cassette signal conditioning, physical expansion pin mapping, mode 1/2 handshakes, exact КР580ВТ57 cycle-level behavior, full video implementation, and Gowin synthesis/real-board validation remain in progress.
+The original monitor ROM image is not included. Peripheral register models, exact КР580ВТ57 cycle-level behavior, full video/keyboard/cassette implementation, and Gowin synthesis/real-board validation remain in progress.
 
 ## Research documentation
 
@@ -33,8 +30,6 @@ The original monitor ROM image is not included. The PPI core is a generic mode-0
 - [Original address decoder](docs/ADDRESS_DECODER.md)
 - [Monitor ROM implementation and licensing](docs/ROM_IMPLEMENTATION.md)
 - [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
-- [КР580ИК55 / 8255 PPI implementation and keyboard wiring](docs/PPI8255.md)
-- [Keyboard matrix electrical model](docs/KEYBOARD_MATRIX.md)
 - [Integrated system bus and boot](docs/SYSTEM_BUS.md)
 - [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
@@ -51,7 +46,7 @@ The original monitor ROM image is not included. The PPI core is a generic mode-0
 - `hardware/` — board information, original schematic references and derived block diagrams.
 - `rtl/` — CPU wrapper, bus arbiter, BRAM, memory fabric, address decoder and monitor ROM model.
 - `rom/` — legally redistributable firmware and character-generator assets only.
-- `simulation/` — CPU, bus, RAM, memory-fabric, decoder, ROM-overlay and PPI testbenches.
+- `simulation/` — CPU, bus, RAM, memory-fabric, decoder and ROM-overlay testbenches.
 - `constraints/` — Tang Nano 20K pin and timing constraints.
 - `gowin/` — Gowin project files.
 
@@ -59,16 +54,13 @@ The original monitor ROM image is not included. The PPI core is a generic mode-0
 
 The CPU regression (GitHub Actions run #17) passed in 286 simulated cycles. It checks arithmetic, selected condition flags and branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state, memory writes and persistent HLT status.
 
-The aggregate GitHub Actions workflow **Full simulation regression #1** passed all seven CPU/memory suites. The PPI suite is now included in the aggregate runner and has its own dedicated workflow. Dedicated workflows also pass for:
+The aggregate GitHub Actions workflow **Full simulation regression #1** also passes all seven suites in one job. Dedicated workflows also pass for:
 - DMA priority, request latching, wait states, ACK routing and CPU resumption;
 - 16/32 KiB RAM boundaries, synchronous reads/writes and single-ACK behavior;
 - CPU/DMA shared RAM transactions;
 - original peripheral address windows and 16/32 KiB RAM decode;
 - synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping;
-- end-to-end CPU boot, RAM write/read/compare and DMA readback;
-- PPI mode-0 direction control, Port A/B/C access, mixed Port C, BSR, reset and bus handshake;
-- 8×8 keyboard matrix pull-ups, active-low row scan and diode-isolated return lines;
-- independent D20 keyboard and D14 expansion PPI register banks.
+- end-to-end CPU boot, RAM write/read/compare and DMA readback.
 
 Run the complete local regression from the repository root:
 
@@ -80,7 +72,7 @@ Individual test scripts are also available under `scripts/`.
 
 All scripts require Icarus Verilog (`sudo apt install iverilog` on Ubuntu).
 
-These are directed tests, not complete 8080 diagnostic certification or cycle-accurate proof of the original computer. Interrupts, exhaustive opcode/flag coverage, original DMA refresh timing, PPI modes 1/2, full keyboard/cassette protocol, analog video, and hardware timing remain unverified.
+These are directed tests, not complete 8080 diagnostic certification or cycle-accurate proof of the original computer. Interrupts, exhaustive opcode/flag coverage, original DMA refresh timing, peripheral register behavior, analog video, and hardware timing remain unverified.
 
 ## Research discipline
 
