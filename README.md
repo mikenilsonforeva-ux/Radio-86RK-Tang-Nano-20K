@@ -4,7 +4,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Project status
 
-**Phase 1 — CPU integration scaffold.** Historical research is ongoing; a licensed 8080 core, unified-bus wrapper and smoke-test infrastructure have been added. The CPU smoke test passes; full system behavior and FPGA synthesis remain unverified.
+**Phase 2 — CPU and low-memory fabric.** A licensed 8080 core, unified-bus wrapper, DMA-priority transaction arbiter, parameterized 16/32 KiB synchronous RAM and an initial CPU/DMA memory fabric are implemented. Directed Icarus Verilog tests pass. Original peripheral decoding, monitor ROM/RESET overlay, original DMA controller behavior and FPGA synthesis remain in progress.
 
 ## Goals
 
@@ -22,6 +22,9 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [Third-party source attribution](docs/THIRD_PARTY.md)
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
+- [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
+- [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
+- [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
 - [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
@@ -34,13 +37,13 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 - `docs/` — historical research, architecture, memory and I/O maps, timing notes.
 - `hardware/` — board information, original schematic references and derived block diagrams.
-- `rtl/` — synthesizable hardware description.
+- `rtl/` — synthesizable hardware description (8080 wrapper, bus arbiter, BRAM and initial memory fabric).
 - `rom/` — legally redistributable firmware and character-generator assets, with provenance.
-- `simulation/` — testbenches and reference tests.
+- `simulation/` — CPU, bus-arbiter, BRAM and memory-fabric testbenches.
 - `constraints/` — Tang Nano 20K pin and timing constraints.
 - `gowin/` — Gowin project files.
 
-## Initial CPU simulation
+## Simulation regression
 
 A third-party 8080 Wishbone core has been vendored with its CC-BY 3.0 attribution. A project-specific unified-memory-bus wrapper and a minimal CPU smoke test are present. The initial GitHub Actions run passed: the core executed MVI/STA/HLT and wrote 0x42 to address 0x2000 in 21 simulated cycles. The current directed regression also checks arithmetic flags and conditional branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state with stable bus signals, memory writes and persistent HLT status (run #17 passed in 286 simulated cycles). This is not a full 8080 diagnostic suite; exhaustive instruction coverage, interrupt behavior, DMA arbitration, reset timing and Gowin synthesis remain unverified. After cloning, run `bash scripts/run_cpu_smoke.sh`, `bash scripts/run_bus_arbiter.sh` and `bash scripts/run_bram.sh` (both require Icarus Verilog).
 
