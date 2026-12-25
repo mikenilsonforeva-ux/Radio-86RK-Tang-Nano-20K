@@ -76,6 +76,12 @@ monitor's scan order are documented in [KEYBOARD_LAYOUT.md](KEYBOARD_LAYOUT.md).
 The standalone matrix test checks representative coordinates for digit 3
 (PA2/PB3), left arrow (PA1/PB4), and space (PA7/PB7).
 
+It also runs a testbench-only polling model matching the monitor's scan order:
+PA7 down to PA0, then PB7 down to PB0 for the first active row. It verifies
+idle detection and simultaneous-key priority (first selected PA column, then
+first active PB row). This is a verification model, not additional hardware:
+the real monitor performs this polling through the PPI.
+
 The key legend map does not claim a physical connector pin numbering. A
 particular keyboard PCB and its wiring should be checked before assigning
 external connector pins.
