@@ -1,0 +1,36 @@
+name: Bus arbiter test
+
+concurrency:
+  group: bus-arbiter-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/bus/**"
+      - "simulation/bus/**"
+      - "scripts/run_bus_arbiter.sh"
+      - ".github/workflows/bus-arbiter.yml"
+  pull_request:
+    paths:
+      - "rtl/bus/**"
+      - "simulation/bus/**"
+      - "scripts/run_bus_arbiter.sh"
+      - ".github/workflows/bus-arbiter.yml"
+  workflow_dispatch:
+
+jobs:
+  bus-arbiter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run bus arbiter test
+        timeout-minutes: 1
+        run: bash scripts/run_bus_arbiter.sh
