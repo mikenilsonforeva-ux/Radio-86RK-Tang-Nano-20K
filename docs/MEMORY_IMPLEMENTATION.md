@@ -26,7 +26,7 @@ The WAIT_DROP state prevents a held request from being accepted repeatedly after
 
 ## Verification
 
-GitHub Actions workflow **BRAM test**, run #1, passed.
+GitHub Actions workflow **BRAM test**, run #19, passed.
 
 It instantiates both 16 KiB and 32 KiB configurations and checks:
 - read/write at address `0000h`;
