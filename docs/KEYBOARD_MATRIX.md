@@ -1,0 +1,85 @@
+# D20 keyboard matrix and cassette signals
+
+## Source-backed electrical behavior
+
+The D20 keyboard interface is based on the original Radio magazine article
+"Персональный радиолюбительский компьютер «Радио-86РК»", issues 4–7/1986,
+keyboard section (published in issue 6), and the monitor ROM listing.
+
+Confirmed behavior from the article:
+
+- PA is configured as Mode 0 output and generates an active-low scan pulse.
+  Exactly one PA line is driven low while the other seven remain high.
+- PB is configured as input. R8–R15 pull PB0–PB7 high when no key is pressed.
+- A closed matrix contact transfers the selected low PA level to its PB row
+  through the keyboard diode network.
+- The monitor samples PB after selecting a PA line. Debouncing and key-repeat
+  are software responsibilities, not part of the electrical matrix.
+- Three modifier contacts use PC5–PC7 as active-low inputs.
+- PC0 is connected to cassette output. PC5 is also shared with cassette input.
+- PC3 drives the RUS/LAT indicator through inverter D9.6.
+- PC1 and PC2 are free output lines in the standard monitor configuration.
+
+The monitor initializes D20 with control word 8Ah:
+PA output, PB input, PC0–PC3 output, PC4–PC7 input.
+
+## RTL interface
+
+The module rtl/keyboard/radio86rk_keyboard_matrix.v models the electrical
+switch matrix. matrix_keys_i[PB_row * 8 + PA_column] represents a closed
+normally-open contact. For each PB row, any closed key whose PA column is
+currently driven low pulls that PB bit low. Otherwise PB remains high.
+
+The model does not decode key legends or generate character codes. Those
+functions remain in the monitor/software layer.
+
+Port C mapping used by the model:
+
+| Signal | Direction in monitor | Meaning |
+|---|---|---|
+| PC0 | output | Cassette output |
+| PC1 | output | Free output |
+| PC2 | output | Free output |
+| PC3 | output | RUS/LAT LED control via D9.6 inverter |
+| PC4 | input | Pulled-up, no keyboard function assigned |
+| PC5 | input | SS modifier / cassette input shared line |
+| PC6 | input | US modifier |
+| PC7 | input | RUS/LAT modifier |
+
+Modifier inputs in RTL are expressed as active-high semantic switch states;
+the corresponding PC pin levels are active-low. tape_input_active_i is also
+active-high and is ORed with the SS contact before active-low conversion on PC5.
+
+## Matrix coordinates
+
+The RTL uses a neutral electrical coordinate system, not a hardcoded keyboard
+layout: PB selects the row and PA selects the column. This keeps the physical
+switch network independent of key legends and software character tables.
+
+A community reconstruction publishes a PA/PB-to-key legend table. It is
+useful as a secondary layout reference, but the original article's keyboard
+figure and a particular keyboard PCB should remain the authority for any
+physical keycap/connector assignment. Do not treat a legend table as proof of
+the original connector pin numbering.
+
+## Validation
+
+Run:
+
+    bash scripts/run_keyboard_matrix.sh
+
+The directed test covers idle pull-ups, active-low scan, two simultaneous
+keys in one selected column, isolation of an unselected column, PA direction,
+active-low modifiers, shared cassette input, and PC0/PC3 outputs.
+
+## Sources
+
+- D. Gorshkov, G. Zelenko, Yu. Ozerov, S. Popov, "Персональный радиолюбительский
+  компьютер «Радио-86РК»", журнал «Радио», 1986, № 4–7, keyboard section.
+  https://djvu.online/file/GzCxallDFJh6s
+- Keyboard article transcription:
+  https://emuverse.ru/wiki/Радио-86РК/Радио_04-07-86/Клавиатура
+- Original monitor ROM register map and scan routine:
+  https://rk86.ru/monitor/
+- Secondary physical key-layout reconstruction (cross-check only):
+  https://radio86rk.pbworks.com/w/page/60364529/
