@@ -26,15 +26,15 @@ module radio86rk_cpu (
     wire        wb_stb;
     wire        wb_ack;
 
+    wire [5:0] cycle_tags_internal;
+    wire vm_inte;
+
     assign bus_addr  = wb_adr;
     assign bus_wdata = wb_dat_o;
     assign bus_req   = wb_cyc & wb_stb;
     assign bus_we    = wb_we;
     assign cycle_tags = cycle_tags_internal;
     assign interrupt_enable = vm_inte;
-
-    wire [5:0] cycle_tags_internal;
-    wire vm_inte;
 
     assign wb_dat_i = bus_rdata;
     assign wb_ack   = bus_ack & bus_req;
