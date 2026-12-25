@@ -1,0 +1,26 @@
+# Local build/simulation output
+/build/
+/impl/
+/syn/
+/temp/
+/*.fs
+*.vcd
+*.fst
+*.wlf
+*.log
+
+# Gowin generated artifacts
+*.bin
+*.fs
+*.rao
+*.rpt
+*.sdf
+*.vo
+*.vg
+*.json
+*.xml
+
+# Editor / OS
+*~
+*.swp
+.DS_Store
