@@ -30,12 +30,12 @@ It is used to verify reset overlay, address translation, normal ROM mapping and 
 
 ## Verification
 
-GitHub Actions workflow **Monitor ROM overlay test**, run #4, passed.
+GitHub Actions workflow **Monitor ROM overlay test**, run #12, passed.
 
 Expected result:
 
 ```text
-PASS: synthetic 2K monitor ROM, low reset overlay, jump to F803h and normal ROM mapping
+PASS: synthetic 2K monitor ROM, low reset overlay, jump to F803h, diagnostic bytes and normal ROM mapping
 ```
 
 Run locally:
