@@ -1,0 +1,94 @@
+\`timescale 1ns/1ps
+
+module tb_keyboard_matrix;
+    reg [7:0] pa_o = 8'hFF;
+    reg [7:0] pa_oe = 8'hFF;
+    reg [63:0] keys = 64'h0;
+    reg key_ss = 0;
+    reg key_us = 0;
+    reg key_ruslat = 0;
+    reg tape_in = 0;
+    reg [7:0] pc_o = 8'h00;
+
+    wire [7:0] pb_i;
+    wire [7:0] pc_i;
+    wire tape_out;
+    wire ruslat_led;
+
+    radio86rk_keyboard_matrix dut (
+        .port_a_o(pa_o), .port_a_oe(pa_oe),
+        .matrix_keys_i(keys),
+        .key_ss_i(key_ss), .key_us_i(key_us),
+        .key_ruslat_i(key_ruslat),
+        .tape_input_active_i(tape_in),
+        .port_c_o(pc_o),
+        .port_b_i(pb_i), .port_c_i(pc_i),
+        .tape_output_o(tape_out),
+        .ruslat_led_drive_o(ruslat_led)
+    );
+
+    task fail;
+        input [255:0] message;
+        begin
+            $display("FAIL: %0s", message);
+            $fatal(1);
+        end
+    endtask
+
+    initial begin
+        #1;
+        if (pb_i !== 8'hFF) fail("idle PB must be pulled high");
+        if (pc_i !== 8'hFF) fail("idle PC upper inputs must be pulled high");
+
+        // Matrix index = PB row * 8 + PA column.
+        // Two pressed keys in selected PA2 pull PB1 and PB6 low.
+        keys[1*8+2] = 1'b1;
+        keys[6*8+2] = 1'b1;
+        // A key in PA5 must remain invisible while PA2 alone is selected.
+        keys[3*8+5] = 1'b1;
+        pa_o = 8'b11111011;
+        #1;
+        if (pb_i !== 8'b10111101)
+            fail("selected-column scan did not pull expected PB rows low");
+
+        // Selecting PA5 exposes only its connected PB3 row as well.
+        pa_o = 8'b11011111;
+        #1;
+        if (pb_i !== 8'b11110111)
+            fail("second-column scan result mismatch");
+
+        // PA input mode must not actively scan the matrix.
+        pa_oe = 8'h00;
+        #1;
+        if (pb_i !== 8'hFF) fail("PA input mode must not scan the matrix");
+
+        pa_oe = 8'hFF;
+        key_ss = 1'b1;
+        #1;
+        if (pc_i[5] !== 1'b0) fail("SS must pull PC5 low");
+        key_ss = 1'b0;
+        tape_in = 1'b1;
+        #1;
+        if (pc_i[5] !== 1'b0) fail("cassette input must pull shared PC5 low");
+        tape_in = 1'b0;
+        key_us = 1'b1;
+        key_ruslat = 1'b1;
+        #1;
+        if (pc_i[6] !== 1'b0 || pc_i[7] !== 1'b0)
+            fail("US and RUS/LAT must be active-low on PC6/PC7");
+        if (pc_i[4] !== 1'b1) fail("unused PC4 input must remain pulled high");
+
+        pc_o = 8'h09;
+        #1;
+        if (tape_out !== 1'b1 || ruslat_led !== 1'b1)
+            fail("PC0 tape output / PC3 LED control mapping mismatch");
+
+        pc_o = 8'h00;
+        #1;
+        if (tape_out !== 1'b0 || ruslat_led !== 1'b0)
+            fail("PC0 and PC3 output low mapping mismatch");
+
+        $display("PASS: D20 active-low 8x8 scan matrix, PB pull-ups, modifiers, shared tape input and PC outputs");
+        $finish;
+    end
+endmodule
