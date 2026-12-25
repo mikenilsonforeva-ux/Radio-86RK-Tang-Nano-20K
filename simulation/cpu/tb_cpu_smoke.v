@@ -101,7 +101,7 @@ module tb_cpu_smoke;
             cycles = cycles + 1;
         end
 
-        if (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A) begin
+        if (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A || mem[16'h2002] !== 8'h00) begin
             $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h]=00h; got %02x, %02x, %02x",
                      mem[16'h2000], mem[16'h2001], mem[16'h2002]);
             $fatal(1);
