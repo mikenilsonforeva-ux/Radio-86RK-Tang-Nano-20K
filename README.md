@@ -18,6 +18,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 - [History and origin](docs/HISTORY.md)
 - [Original architecture](docs/ARCHITECTURE.md)
+- [CPU core evaluation](docs/CPU_CORE_EVALUATION.md)
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
