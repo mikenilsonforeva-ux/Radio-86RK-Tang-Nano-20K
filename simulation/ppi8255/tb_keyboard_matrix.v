@@ -1,8 +1,8 @@
 `timescale 1ns/1ps
 
 module tb_keyboard_matrix;
-    reg [63:0] pressed_keys = 64'h0;
-    reg [7:0] scan_rows_n = 8'hFF;
+    reg [63:0] pressed_keys;
+    reg [7:0] scan_rows_n;
     wire [7:0] columns_n;
 
     radio86rk_keyboard_matrix dut (
@@ -12,6 +12,8 @@ module tb_keyboard_matrix;
     );
 
     initial begin
+        pressed_keys = 64'h0;
+        scan_rows_n = 8'hFF;
         #1;
         if (columns_n !== 8'hFF) $fatal(1, "Unpressed matrix must read all ones");
 
