@@ -16,7 +16,7 @@ The bus exports chip-select signals for the future КР580ВТ57, КР580ВГ75 
 
 1. Reset activates the 2 KiB ROM overlay at `0000h–07FFh`.
 2. The CPU fetches the synthetic reset vector `JMP F803h`.
-3. When the CPU presents a valid request with A15 high, the overlay latch releases.
+3. After the three reset-vector steps (`C3 03 F8`), the CPU presents a valid request with A15 high and the overlay latch releases. The FPGA behavior is an abstraction of the D13.2/A15/DBIN circuit and still needs exact cycle-level comparison.
 4. The monitor ROM is then selected at `F800h–FFFFh`.
 5. The synthetic program initializes a RAM marker, writes `5Ah` to `1234h`, reads it back and compares it.
 6. If the comparison fails, the program writes `EEh` to `1235h`; otherwise it reaches HLT.
