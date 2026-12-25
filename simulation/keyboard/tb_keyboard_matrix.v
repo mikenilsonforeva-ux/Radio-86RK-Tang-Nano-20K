@@ -36,6 +36,11 @@ module tb_keyboard_matrix;
     endtask
 
     initial begin
+        // Force a time-zero input transition so combinational logic settles
+        // deterministically in simulators when regs use declaration init.
+        pa_o = 8'hFE;
+        #1;
+        pa_o = 8'hFF;
         #1;
         if (pb_i !== 8'hFF) fail("idle PB must be pulled high");
         if (pc_i !== 8'hFF) fail("idle PC upper inputs must be pulled high");
