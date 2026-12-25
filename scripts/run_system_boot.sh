@@ -23,6 +23,7 @@ iverilog -g2012 -Wall -s tb_system_boot \
   "$ROOT/rtl/memory/radio86rk_bram.v" \
   "$ROOT/rtl/memory/radio86rk_address_decoder.v" \
   "$ROOT/rtl/memory/radio86rk_monitor_rom.v" \
+  "$ROOT/rtl/ppi8255/radio86rk_ppi8255.v" \
   "$ROOT/rtl/memory/radio86rk_system_bus.v" \
   "$ROOT/simulation/memory/tb_system_boot.v"
 
