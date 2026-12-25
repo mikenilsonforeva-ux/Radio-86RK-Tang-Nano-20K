@@ -10,7 +10,7 @@
 - the 2 KiB monitor ROM model;
 - the original Radio-86RK address decoder.
 
-The bus exports chip-select signals for the future КР580ВТ57, КР580ВГ75 and two КР580ИК55 models. Their register logic is not implemented yet; `peripheral_ack` and `peripheral_rdata` are the integration interface for those future blocks.
+The bus exports chip-select signals for the КР580ВТ57, КР580ВГ75 and two КР580ИК55 models. The keyboard/tape PPI D20 is integrated at `8000h–9FFFh`; its four registers are selected by A1:A0 and its external PA/PB/PC pins are exposed on the system-bus module. The other peripheral blocks still use the external `peripheral_ack` / `peripheral_rdata` interface.
 
 ## Reset and boot flow
 
@@ -44,7 +44,8 @@ bash scripts/run_system_boot.sh
 
 This is not yet a complete computer implementation:
 - no original monitor ROM image is bundled;
-- PPI and VG75 register models are not connected;
+- D20 PPI supports Mode 0 only; keyboard matrix and cassette logic are not connected;
+- D14 external PPI, VG75 register model and DMA register protocol are not connected;
 - the DMA register window is decoded, but the original КР580ВТ57 protocol is not implemented;
 - no keyboard matrix, cassette interface, character generator or video timing is connected;
 - Gowin synthesis and Tang Nano 20K hardware execution have not yet been verified.

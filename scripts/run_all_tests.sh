@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Includes standalone PPI checks and D20 integration through the system bus.
+
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
@@ -12,6 +14,8 @@ tests=(
   scripts/run_address_decoder.sh
   scripts/run_monitor_rom_overlay.sh
   scripts/run_system_boot.sh
+  scripts/run_ppi8255.sh
+  scripts/run_ppi_system_bus.sh
 )
 
 for test_script in "${tests[@]}"; do

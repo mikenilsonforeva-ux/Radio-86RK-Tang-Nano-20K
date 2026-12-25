@@ -28,6 +28,18 @@ module radio86rk_system_bus #(
 
     input  wire [7:0]  peripheral_rdata,
     input  wire        peripheral_ack,
+
+    // Keyboard/tape PPI D20 external pins.
+    input  wire [7:0]  ppi_keyboard_port_a_i,
+    input  wire [7:0]  ppi_keyboard_port_b_i,
+    input  wire [7:0]  ppi_keyboard_port_c_i,
+    output wire [7:0]  ppi_keyboard_port_a_o,
+    output wire [7:0]  ppi_keyboard_port_b_o,
+    output wire [7:0]  ppi_keyboard_port_c_o,
+    output wire [7:0]  ppi_keyboard_port_a_oe,
+    output wire [7:0]  ppi_keyboard_port_b_oe,
+    output wire [7:0]  ppi_keyboard_port_c_oe,
+
     output wire        dma_register_select,
     output wire        vg75_select,
     output wire        ppi_external_select,
@@ -52,6 +64,8 @@ module radio86rk_system_bus #(
     wire       ram_ack;
     wire [7:0] rom_rdata;
     wire       rom_ack;
+    wire [7:0] keyboard_ppi_rdata;
+    wire       keyboard_ppi_ack;
     wire       peripheral_select;
 
     radio86rk_bus_arbiter arbiter (
@@ -95,13 +109,36 @@ module radio86rk_system_bus #(
         .rdata(rom_rdata), .ack(rom_ack)
     );
 
+    // D20 is now a real bus slave at 8000h-9FFFh. A1:A0 select
+    // PA/PB/PC/control; the 8 KiB decode window aliases those four registers.
+    radio86rk_ppi8255 keyboard_ppi (
+        .clk(clk), .reset(reset),
+        .cyc(slave_cyc && ppi_keyboard_select),
+        .stb(slave_stb && ppi_keyboard_select),
+        .we(slave_we), .addr(slave_addr[1:0]), .wdata(slave_wdata),
+        .rdata(keyboard_ppi_rdata), .ack(keyboard_ppi_ack),
+        .port_a_i(ppi_keyboard_port_a_i),
+        .port_b_i(ppi_keyboard_port_b_i),
+        .port_c_i(ppi_keyboard_port_c_i),
+        .port_a_o(ppi_keyboard_port_a_o),
+        .port_b_o(ppi_keyboard_port_b_o),
+        .port_c_o(ppi_keyboard_port_c_o),
+        .port_a_oe(ppi_keyboard_port_a_oe),
+        .port_b_oe(ppi_keyboard_port_b_oe),
+        .port_c_oe(ppi_keyboard_port_c_oe),
+        .control_word()
+    );
+
     assign peripheral_select = dma_register_select | vg75_select |
-                               ppi_external_select | ppi_keyboard_select;
+                               ppi_external_select;
 
     assign slave_rdata = monitor_rom_select ? rom_rdata :
-                         ram_select ? ram_rdata : peripheral_rdata;
+                         ram_select ? ram_rdata :
+                         ppi_keyboard_select ? keyboard_ppi_rdata :
+                         peripheral_rdata;
 
     assign slave_ack = rom_ack | ram_ack |
+                       (ppi_keyboard_select && keyboard_ppi_ack) |
                        (peripheral_select && peripheral_ack);
 
 endmodule

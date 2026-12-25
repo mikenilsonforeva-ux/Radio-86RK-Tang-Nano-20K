@@ -1,0 +1,36 @@
+name: PPI system-bus integration
+
+on:
+  push:
+    paths:
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "rtl/ppi8255/**"
+      - "simulation/memory/tb_ppi_system_bus.v"
+      - "scripts/run_ppi_system_bus.sh"
+      - ".github/workflows/ppi-system-bus.yml"
+  pull_request:
+    paths:
+      - "rtl/bus/**"
+      - "rtl/memory/**"
+      - "rtl/ppi8255/**"
+      - "simulation/memory/tb_ppi_system_bus.v"
+      - "scripts/run_ppi_system_bus.sh"
+      - ".github/workflows/ppi-system-bus.yml"
+  workflow_dispatch:
+
+jobs:
+  ppi-system-bus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run D20 system-bus integration test
+        timeout-minutes: 1
+        run: bash scripts/run_ppi_system_bus.sh
