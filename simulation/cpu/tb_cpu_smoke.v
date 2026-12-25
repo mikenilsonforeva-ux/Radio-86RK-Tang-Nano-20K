@@ -58,8 +58,8 @@ module tb_cpu_smoke;
         // LXI SP,FF00h
         // MVI A,12h ; MVI B,34h ; ADD B ; PUSH PSW
         // MVI A,00h ; POP PSW ; STA 2000h
-        // XRA A ; JZ 0018h (skip the MVI A,99h)
-        // MVI A,99h ; STA 2001h
+        // XRA A ; JZ 0018h (skip MVI A,99h and STA 2002h)
+        // MVI A,99h ; STA 2002h
         // MVI A,5Ah ; STA 2001h ; HLT
         mem[16'h0000] = 8'h31;
         mem[16'h0001] = 8'h00;
@@ -83,7 +83,7 @@ module tb_cpu_smoke;
         mem[16'h0013] = 8'h3E;
         mem[16'h0014] = 8'h99;
         mem[16'h0015] = 8'h32;
-        mem[16'h0016] = 8'h01;
+        mem[16'h0016] = 8'h02;
         mem[16'h0017] = 8'h20;
         mem[16'h0018] = 8'h3E;
         mem[16'h0019] = 8'h5A;
@@ -96,14 +96,14 @@ module tb_cpu_smoke;
         reset = 0;
 
         cycles = 0;
-        while (cycles < 2000 && (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A)) begin
+        while (cycles < 2000 && (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A || mem[16'h2002] !== 8'h00)) begin
             @(posedge clk);
             cycles = cycles + 1;
         end
 
         if (mem[16'h2000] !== 8'h46 || mem[16'h2001] !== 8'h5A) begin
-            $display("FAIL: expected RAM[2000h]=46h and RAM[2001h]=5Ah, got %02x and %02x",
-                     mem[16'h2000], mem[16'h2001]);
+            $display("FAIL: expected RAM[2000h]=46h, RAM[2001h]=5Ah, RAM[2002h]=00h; got %02x, %02x, %02x",
+                     mem[16'h2000], mem[16'h2001], mem[16'h2002]);
             $fatal(1);
         end
 
