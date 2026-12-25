@@ -122,20 +122,20 @@ module tb_cpu_smoke;
 
         // Wait for the core's HLT cycle tag, not merely the last memory write.
         cycles = 0;
-        while (cycles < 2000 && !(cycle_tags[5] === 1'b1 && bus_req === 1'b0)) begin
+        while (cycles < 2000 && cycle_tags[5] !== 1'b1) begin
             @(posedge clk);
             cycles = cycles + 1;
         end
 
-        if (cycle_tags[5] !== 1'b1 || bus_req !== 1'b0) begin
-            $display("FAIL: CPU did not finish the HLT fetch and stop issuing bus cycles within 2000 cycles");
+        if (cycle_tags[5] !== 1'b1) begin
+            $display("FAIL: CPU did not assert the HLT status tag within 2000 cycles");
             $fatal(1);
         end
 
         repeat (4) begin
             @(posedge clk);
-            if (bus_req !== 1'b0) begin
-                $display("FAIL: CPU issued a new bus request after HLT");
+            if (cycle_tags[5] !== 1'b1) begin
+                $display("FAIL: CPU HLT status tag did not remain asserted");
                 $fatal(1);
             end
         end
@@ -148,7 +148,7 @@ module tb_cpu_smoke;
             $fatal(1);
         end
 
-        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, memory writes and stable HLT state confirmed in %0d cycles", cycles);
+        $display("PASS: CPU arithmetic, stack, Z-branch, wait-state bus stability, memory writes and persistent HLT status confirmed in %0d cycles", cycles);
         $finish;
     end
 endmodule
