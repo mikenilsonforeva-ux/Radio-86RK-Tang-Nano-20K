@@ -4,7 +4,7 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 ## Project status
 
-**Phase 2 — CPU and low-memory fabric.** A licensed 8080 core, unified-bus wrapper, DMA-priority transaction arbiter, parameterized 16/32 KiB synchronous RAM and an initial CPU/DMA memory fabric are implemented. Directed Icarus Verilog tests pass. Original peripheral decoding, monitor ROM/RESET overlay, original DMA controller behavior and FPGA synthesis remain in progress.
+**Phase 2 — CPU and low-memory fabric.** A licensed 8080 core, unified-bus wrapper, DMA-priority transaction arbiter, parameterized 16/32 KiB synchronous RAM and an initial CPU/DMA memory fabric are implemented. Directed Icarus Verilog tests pass. Peripheral decode, 16/32 KiB RAM boundaries, monitor ROM reset overlay and a synthetic boot path are now covered by directed tests. Original DMA controller timing, peripheral register models, original monitor image integration and Gowin synthesis remain in progress.
 
 ## Goals
 
@@ -22,6 +22,8 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [Third-party source attribution](docs/THIRD_PARTY.md)
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
+- [Original address decoder](docs/ADDRESS_DECODER.md)
+- [Monitor ROM implementation and licensing](docs/ROM_IMPLEMENTATION.md)
 - [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
 - [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
 - [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
@@ -37,9 +39,9 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 - `docs/` — historical research, architecture, memory and I/O maps, timing notes.
 - `hardware/` — board information, original schematic references and derived block diagrams.
-- `rtl/` — synthesizable hardware description (8080 wrapper, bus arbiter, BRAM and initial memory fabric).
+- `rtl/` — synthesizable hardware description (8080 wrapper, bus arbiter, BRAM, memory fabric, address decoder and monitor ROM model).
 - `rom/` — legally redistributable firmware and character-generator assets, with provenance.
-- `simulation/` — CPU, bus-arbiter, BRAM and memory-fabric testbenches.
+- `simulation/` — CPU, bus-arbiter, BRAM, memory-fabric, address-decoder and ROM-overlay testbenches.
 - `constraints/` — Tang Nano 20K pin and timing constraints.
 - `gowin/` — Gowin project files.
 
