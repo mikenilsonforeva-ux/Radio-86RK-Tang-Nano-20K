@@ -21,7 +21,7 @@ module tb_address_decoder;
 
     radio86rk_address_decoder #(.RAM_ADDR_WIDTH(14)) dec16 (
         .clk(clk), .reset(reset),
-        .cpu_req(cpu_req), .cpu_we(cpu_we), .cpu_addr(cpu_addr),
+        .cpu_req(cpu_req), .cpu_addr(cpu_addr),
         .bus_addr(bus_addr), .bus_we(bus_we),
         .ram_select(ram16), .dma_register_select(dma16),
         .vg75_select(vg16), .ppi_external_select(ext16),
@@ -31,7 +31,7 @@ module tb_address_decoder;
 
     radio86rk_address_decoder #(.RAM_ADDR_WIDTH(15)) dec32 (
         .clk(clk), .reset(reset),
-        .cpu_req(cpu_req), .cpu_we(cpu_we), .cpu_addr(cpu_addr),
+        .cpu_req(cpu_req), .cpu_addr(cpu_addr),
         .bus_addr(bus_addr), .bus_we(bus_we),
         .ram_select(ram32), .dma_register_select(dma32),
         .vg75_select(vg32), .ppi_external_select(ext32),
