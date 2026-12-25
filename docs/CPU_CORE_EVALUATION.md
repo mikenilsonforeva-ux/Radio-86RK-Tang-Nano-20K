@@ -25,7 +25,7 @@
 - приложить копию/ссылку на CC-BY 3.0;
 - не заявлять авторство исходного CPU core.
 
-Исходник уже скопирован в rtl/cpu8080/vm80_wb.v с сохранением авторского заголовка; SHA исходного blob зафиксирован в docs/THIRD_PARTY.md. Добавлены wrapper rtl/cpu8080/radio86rk_cpu.v, smoke test simulation/cpu/tb_cpu_smoke.v и скрипт scripts/run_cpu_smoke.sh. Первый GitHub Actions запуск прошёл успешно: короткая программа MVI A,42h / STA 2000h / HLT записала 42h по адресу 2000h за 21 цикл симуляции. Это подтверждает базовый fetch/decode/write путь, но не полную совместимость. Более поздние изменения тестового стенда (watchdog и ускорение модели RAM) ещё ожидают отдельного завершения CI.
+Исходник уже скопирован в rtl/cpu8080/vm80_wb.v с сохранением авторского заголовка; SHA исходного blob зафиксирован в docs/THIRD_PARTY.md. Добавлены wrapper rtl/cpu8080/radio86rk_cpu.v, smoke test simulation/cpu/tb_cpu_smoke.v и скрипт scripts/run_cpu_smoke.sh. GitHub Actions run #6 успешно прошёл после добавления watchdog и оптимизации модели RAM: программа MVI A,42h / STA 2000h / HLT записала 42h по адресу 2000h за 21 цикл симуляции. Это подтверждает базовый fetch/decode/write путь, но не полную совместимость.
 
 ### Особенности интеграции с Радио-86РК
 
