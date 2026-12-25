@@ -29,7 +29,7 @@ The original 1988 adjustment article provides a diagnostic program with:
 - `VV55 EQU 8000H`; the keyboard PPI control word is written at `VV55+3`;
 - `ORG 0F800H` for the monitor program.
 
-The article's step-by-step reset procedure confirms the reset ROM byte `C3h`, operands `01Bh` and `0F8h`, then the D13.2 startup latch changes state after the three reset-vector steps. The FPGA implementation approximates this with a CPU request carrying A15=1; it is functionally tested but still needs cycle-level matching against the original D13.2/DBIN logic.
+The article's step-by-step reset procedure confirms the reset ROM byte `C3h`, operands `03h` and `F8h`, then the D13.2 startup latch changes state after the three reset-vector steps. The FPGA implementation approximates this with a CPU request carrying A15=1; it is functionally tested but still needs cycle-level matching against the original D13.2/DBIN logic.
 
 The book's figure 2.3 and accompanying text describe A13–A15 decode windows and the 16/32 KiB RAM layouts.
 
