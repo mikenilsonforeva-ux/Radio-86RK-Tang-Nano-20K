@@ -50,6 +50,24 @@ Modifier inputs in RTL are expressed as active-high semantic switch states;
 the corresponding PC pin levels are active-low. tape_input_active_i is also
 active-high and is ORed with the SS contact before active-low conversion on PC5.
 
+## System-bus integration
+
+The model is instantiated in radio86rk_system_bus and may be enabled with
+keyboard_matrix_enable_i. When enabled, it receives the D20 PA output latch
+and output-enable signals, and supplies PB/PC input levels to the PPI. The
+64-bit switch vector and three modifier inputs are provided at the system-bus
+boundary. The cassette-input semantic signal is supplied separately because
+it shares PC5 with the SS modifier contact. PC0 and PC3 output functions are
+exposed as keyboard_tape_output_o and keyboard_ruslat_led_drive_o.
+
+When keyboard_matrix_enable_i is low, the existing external PB/PC input pins
+remain the source, preserving the standalone PPI/system-bus test interface.
+
+The system-bus integration test programs the monitor's 8Ah mode word,
+selects PA2, closes a PB3/PA2 contact, reads F7h from PB, verifies the released
+matrix reads FFh, checks active-low PC5/PC6/PC7 modifiers and shared tape input,
+and verifies PC0/PC3 output signals.
+
 ## Matrix coordinates
 
 The RTL uses a neutral electrical coordinate system, not a hardcoded keyboard
