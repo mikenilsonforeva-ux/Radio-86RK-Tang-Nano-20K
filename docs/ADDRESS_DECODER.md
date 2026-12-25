@@ -24,10 +24,12 @@ The RTL implements this as a synchronous FPGA abstraction of the D13.2/A15 start
 ## Source cross-check
 
 The original 1988 adjustment article provides a diagnostic program with:
-- `VG75 EQU 0C000H`;
-- `VT57 EQU 0E000H`;
-- `VV55 EQU 8000H`;
+- `VG75 EQU 0C000H`; the test writes controller initialization data at `VG75+1`;
+- `VT57 EQU 0E000H`; DMA controller control writes use `VT57+8`;
+- `VV55 EQU 8000H`; the keyboard PPI control word is written at `VV55+3`;
 - `ORG 0F800H` for the monitor program.
+
+The article's step-by-step reset procedure confirms the reset ROM byte `C3h`, operands `01Bh` and `0F8h`, then the D13.2 startup latch changes state after the three reset-vector steps. The FPGA implementation approximates this with a CPU request carrying A15=1; it is functionally tested but still needs cycle-level matching against the original D13.2/DBIN logic.
 
 The book's figure 2.3 and accompanying text describe A13–A15 decode windows and the 16/32 KiB RAM layouts.
 
