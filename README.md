@@ -1,24 +1,29 @@
 # Radio-86RK for Sipeed Tang Nano 20K
 
-An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed Tang Nano 20K board.
+FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed Tang Nano 20K (Gowin GW2AR-LV18).
 
 ## Project status
 
-**Phase 2 — CPU and low-memory fabric.** A licensed 8080 core, unified-bus wrapper, DMA-priority transaction arbiter, parameterized 16/32 KiB synchronous RAM and an initial CPU/DMA memory fabric are implemented. Directed Icarus Verilog tests pass. Peripheral decode, 16/32 KiB RAM boundaries, monitor ROM reset overlay and a synthetic boot path are now covered by directed tests. Original DMA controller timing, peripheral register models, original monitor image integration and Gowin synthesis remain in progress.
+**Phase 2 — CPU, memory and address decode foundation.**
 
-## Goals
+Implemented and passing directed Icarus Verilog tests:
 
-- Document the original Radio-86RK architecture and hardware using traceable primary sources.
-- Preserve software-visible behavior and timing where practical.
-- Implement the machine in synthesizable Verilog/SystemVerilog for the Gowin GW2AR-LV18 FPGA.
-- Validate each subsystem with simulation before board integration.
-- Maintain a reproducible local Git checkout and public project history.
+- licensed Intel 8080-compatible CPU core and project bus wrapper;
+- DMA-priority shared-bus arbiter;
+- parameterized synchronous 16/32 KiB FPGA RAM;
+- initial CPU/DMA shared low-memory fabric;
+- original peripheral address-window decoder;
+- 2 KiB monitor ROM model with reset-time low-address overlay;
+- synthetic boot-path test for `JMP F803h`.
+
+The original monitor ROM image is not included. Peripheral register models, exact КР580ВТ57 cycle-level behavior, full video/keyboard/cassette implementation, and Gowin synthesis/real-board validation remain in progress.
 
 ## Research documentation
 
 - [History and origin](docs/HISTORY.md)
 - [Original architecture](docs/ARCHITECTURE.md)
 - [CPU core evaluation](docs/CPU_CORE_EVALUATION.md)
+- [CPU validation results](docs/CPU_VALIDATION.md)
 - [Third-party source attribution](docs/THIRD_PARTY.md)
 - [Memory map and reset overlay](docs/MEMORY_MAP.md)
 - [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
@@ -26,7 +31,6 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 - [Monitor ROM implementation and licensing](docs/ROM_IMPLEMENTATION.md)
 - [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
 - [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
-- [FPGA RAM implementation](docs/MEMORY_IMPLEMENTATION.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
 - [Detailed schematic reconstruction notes](docs/SCHEMATIC_NETLIST_NOTES.md)
@@ -39,23 +43,45 @@ An FPGA recreation of the Soviet Radio-86RK home computer, targeting the Sipeed 
 
 - `docs/` — historical research, architecture, memory and I/O maps, timing notes.
 - `hardware/` — board information, original schematic references and derived block diagrams.
-- `rtl/` — synthesizable hardware description (8080 wrapper, bus arbiter, BRAM, memory fabric, address decoder and monitor ROM model).
-- `rom/` — legally redistributable firmware and character-generator assets, with provenance.
-- `simulation/` — CPU, bus-arbiter, BRAM, memory-fabric, address-decoder and ROM-overlay testbenches.
+- `rtl/` — CPU wrapper, bus arbiter, BRAM, memory fabric, address decoder and monitor ROM model.
+- `rom/` — legally redistributable firmware and character-generator assets only.
+- `simulation/` — CPU, bus, RAM, memory-fabric, decoder and ROM-overlay testbenches.
 - `constraints/` — Tang Nano 20K pin and timing constraints.
 - `gowin/` — Gowin project files.
 
 ## Simulation regression
 
-A third-party 8080 Wishbone core has been vendored with its CC-BY 3.0 attribution. A project-specific unified-memory-bus wrapper and a minimal CPU smoke test are present. The initial GitHub Actions run passed: the core executed MVI/STA/HLT and wrote 0x42 to address 0x2000 in 21 simulated cycles. The current directed regression also checks arithmetic flags and conditional branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state with stable bus signals, memory writes and persistent HLT status (run #17 passed in 286 simulated cycles). This is not a full 8080 diagnostic suite; exhaustive instruction coverage, interrupt behavior, DMA arbitration, reset timing and Gowin synthesis remain unverified. After cloning, run `bash scripts/run_cpu_smoke.sh`, `bash scripts/run_bus_arbiter.sh` and `bash scripts/run_bram.sh` (both require Icarus Verilog).
+The CPU regression (GitHub Actions run #17) passed in 286 simulated cycles. It checks arithmetic, selected condition flags and branches, DAA, conditional/unconditional CALL/RET, a Wishbone wait state, memory writes and persistent HLT status.
+
+Dedicated workflows also pass for:
+- DMA priority, request latching, wait states, ACK routing and CPU resumption;
+- 16/32 KiB RAM boundaries, synchronous reads/writes and single-ACK behavior;
+- CPU/DMA shared RAM transactions;
+- original peripheral address windows and 16/32 KiB RAM decode;
+- synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping.
+
+Run all local tests from the repository root:
+
+```bash
+bash scripts/run_cpu_smoke.sh
+bash scripts/run_bus_arbiter.sh
+bash scripts/run_bram.sh
+bash scripts/run_memory_fabric.sh
+bash scripts/run_address_decoder.sh
+bash scripts/run_monitor_rom_overlay.sh
+```
+
+All scripts require Icarus Verilog (`sudo apt install iverilog` on Ubuntu).
+
+These are directed tests, not complete 8080 diagnostic certification or cycle-accurate proof of the original computer. Interrupts, exhaustive opcode/flag coverage, original DMA refresh timing, peripheral register behavior, analog video, and hardware timing remain unverified.
 
 ## Research discipline
 
-All hardware facts must be tied to a source and marked as one of: **primary-source confirmed**, **cross-checked**, or **to be verified**. Do not treat emulator behavior or a modern clone as proof of original hardware behavior. ROMs, scans and third-party RTL must only be included when their license or permission clearly allows redistribution; otherwise document provenance and provide retrieval instructions.
+Hardware facts are tied to sources and marked as **primary-source confirmed**, **cross-checked**, or **to be verified**. Emulator behavior and modern clones are not treated as proof of original hardware behavior. ROMs, scans and third-party RTL are included only when redistribution is permitted; otherwise provenance and retrieval instructions are documented.
 
 ## Target board
 
-Sipeed Tang Nano 20K, Gowin GW2AR-LV18QN88C8/I7. The exact board revision, pin assignments and clock sources will be recorded after checking the matching official board documentation.
+Sipeed Tang Nano 20K, Gowin GW2AR-LV18QN88C8/I7. Exact board revision, pin assignments and clock sources will be recorded after checking the matching official board documentation.
 
 ## License
 
