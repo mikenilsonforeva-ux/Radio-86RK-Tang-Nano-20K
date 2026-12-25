@@ -1,0 +1,36 @@
+name: Full simulation regression
+
+concurrency:
+  group: full-regression-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  push:
+    paths:
+      - "rtl/**"
+      - "simulation/**"
+      - "scripts/run_*.sh"
+      - ".github/workflows/full-regression.yml"
+  pull_request:
+    paths:
+      - "rtl/**"
+      - "simulation/**"
+      - "scripts/run_*.sh"
+      - ".github/workflows/full-regression.yml"
+  workflow_dispatch:
+
+jobs:
+  simulation-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: |
+          if ! command -v iverilog >/dev/null; then
+            sudo apt-get install -y iverilog
+          fi
+      - name: Run full regression
+        timeout-minutes: 5
+        run: bash scripts/run_all_tests.sh
