@@ -12,7 +12,6 @@ module radio86rk_address_decoder #(
 
     // CPU-side request is used only to release the reset-time ROM overlay.
     input  wire        cpu_req,
-    input  wire        cpu_we,
     input  wire [15:0] cpu_addr,
 
     // Address and direction of the currently selected shared-bus master.
@@ -56,11 +55,11 @@ module radio86rk_address_decoder #(
     assign monitor_rom_addr = bus_addr[10:0];
 
     // The original startup circuit releases the overlay when A15 becomes
-    // high during a CPU read after the initial JMP from address 0000h.
+    // high during a valid CPU bus cycle after the initial JMP from address 0000h.
     always @(posedge clk or posedge reset) begin
         if (reset)
             boot_overlay_active <= 1'b1;
-        else if (boot_overlay_active && cpu_req && !cpu_we && cpu_addr[15])
+        else if (boot_overlay_active && cpu_req && cpu_addr[15])
             boot_overlay_active <= 1'b0;
     end
 
