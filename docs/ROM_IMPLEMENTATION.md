@@ -20,11 +20,13 @@ The address decoder maps the same 2 KiB ROM image temporarily at `0000h–07FFh`
 
 ## Synthetic test image
 
-`simulation/memory/boot_test_rom.hex` is a tiny, original test fixture, not a copy of the Radio-86RK monitor. It contains:
-- `C3 03 F8`: `JMP F803h`;
-- `76`: `HLT` at ROM offset 3.
+`simulation/memory/boot_test_rom.hex` is a tiny, original test fixture, not a copy of the Radio-86RK monitor. It contains a project-authored test program:
+- offset 0: `C3 03 F8` — `JMP F803h`;
+- at `F803h`: initialize RAM marker `1235h`, write/read/compare `5Ah` at `1234h`;
+- success path: `HLT` at `F815h`;
+- failure path: write `EEh` to `1235h`, then `HLT` at `F81Eh`.
 
-It is used only to verify the reset overlay, address translation and normal ROM mapping.
+It is used to verify reset overlay, address translation, normal ROM mapping and an end-to-end CPU/RAM boot test.
 
 ## Verification
 
