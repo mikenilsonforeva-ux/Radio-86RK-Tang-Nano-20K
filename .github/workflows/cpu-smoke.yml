@@ -1,5 +1,9 @@
 name: CPU smoke test
 
+concurrency:
+  group: cpu-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     paths:
