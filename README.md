@@ -30,6 +30,7 @@ The original monitor ROM image is not included. Peripheral register models, exac
 - [Original address decoder](docs/ADDRESS_DECODER.md)
 - [Monitor ROM implementation and licensing](docs/ROM_IMPLEMENTATION.md)
 - [CPU/DMA memory fabric](docs/MEMORY_FABRIC.md)
+- [Integrated system bus and boot](docs/SYSTEM_BUS.md)
 - [FPGA unified-bus arbitration](docs/BUS_ARBITRATION.md)
 - [Original schematic provenance and reconstruction plan](docs/ORIGINAL_SCHEMATIC.md)
 - [Schematic-to-FPGA cross-reference](docs/SCHEMATIC_CROSS_REFERENCE.md)
@@ -58,7 +59,8 @@ Dedicated workflows also pass for:
 - 16/32 KiB RAM boundaries, synchronous reads/writes and single-ACK behavior;
 - CPU/DMA shared RAM transactions;
 - original peripheral address windows and 16/32 KiB RAM decode;
-- synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping.
+- synthetic 2 KiB monitor ROM overlay and normal `F800h` mapping;
+- end-to-end CPU boot, RAM write/read/compare and DMA readback.
 
 Run all local tests from the repository root:
 
@@ -69,6 +71,7 @@ bash scripts/run_bram.sh
 bash scripts/run_memory_fabric.sh
 bash scripts/run_address_decoder.sh
 bash scripts/run_monitor_rom_overlay.sh
+bash scripts/run_system_boot.sh
 ```
 
 All scripts require Icarus Verilog (`sudo apt install iverilog` on Ubuntu).
