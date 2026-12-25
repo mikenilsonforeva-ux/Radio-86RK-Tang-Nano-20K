@@ -68,6 +68,45 @@ module tb_keyboard_matrix;
         end
     endtask
 
+    // Translate a detected matrix coordinate using the original monitor's
+    // scan-code tables. Modifier processing is deliberately tested separately.
+    function [7:0] monitor_base_keycode;
+        input integer column;
+        input integer row;
+        begin
+            monitor_base_keycode = 8'hFF;
+            case (column)
+                0: case (row)
+                    0: monitor_base_keycode = 8'h0C; // Home / cursor home
+                    1: monitor_base_keycode = 8'h1F; // СТР
+                    2: monitor_base_keycode = 8'h1B; // АР2
+                    3: monitor_base_keycode = 8'h00; // F1
+                    4: monitor_base_keycode = 8'h01; // F2
+                    5: monitor_base_keycode = 8'h02; // F3
+                    6: monitor_base_keycode = 8'h03; // F4
+                    7: monitor_base_keycode = 8'h04; // F5
+                endcase
+                1: case (row)
+                    0: monitor_base_keycode = 8'h09; // TAB
+                    1: monitor_base_keycode = 8'h0A; // ПС
+                    2: monitor_base_keycode = 8'h0D; // ВК
+                    3: monitor_base_keycode = 8'h7F; // ЗБ
+                    4: monitor_base_keycode = 8'h08; // left
+                    5: monitor_base_keycode = 8'h19; // up
+                    6: monitor_base_keycode = 8'h18; // right
+                    7: monitor_base_keycode = 8'h1A; // down
+                endcase
+                2, 3, 4, 5, 6, 7: begin
+                    if (row >= 0 && row < 8) begin
+                        monitor_base_keycode = (column * 8) + 8'h20 + row;
+                        if (monitor_base_keycode == 8'h5F)
+                            monitor_base_keycode = 8'h20; // space
+                    end
+                end
+            endcase
+        end
+    endfunction
+
     initial begin
         // Force a time-zero input transition so combinational logic settles
         // deterministically in simulators when regs use declaration init.
@@ -169,7 +208,26 @@ module tb_keyboard_matrix;
         if (scan_column != 2 || scan_row != 6)
             fail("monitor scan PB row priority mismatch");
 
-        $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates, PB pull-ups, modifiers, shared tape input and PC outputs");
+        // Verify original monitor scan-code translation, including the two
+        // dedicated control-key columns and the special space code.
+        if (monitor_base_keycode(0, 0) !== 8'h0C ||
+            monitor_base_keycode(0, 3) !== 8'h00 ||
+            monitor_base_keycode(0, 7) !== 8'h04)
+            fail("PA0 control-key scan-code table mismatch");
+        if (monitor_base_keycode(1, 0) !== 8'h09 ||
+            monitor_base_keycode(1, 2) !== 8'h0D ||
+            monitor_base_keycode(1, 3) !== 8'h7F ||
+            monitor_base_keycode(1, 4) !== 8'h08 ||
+            monitor_base_keycode(1, 7) !== 8'h1A)
+            fail("PA1 control-key scan-code table mismatch");
+        if (monitor_base_keycode(2, 0) !== 8'h30 ||
+            monitor_base_keycode(2, 7) !== 8'h37 ||
+            monitor_base_keycode(4, 0) !== 8'h40 ||
+            monitor_base_keycode(7, 6) !== 8'h5E ||
+            monitor_base_keycode(7, 7) !== 8'h20)
+            fail("PA2..PA7 character scan-code formula mismatch");
+
+        $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates and monitor scan-code translation, PB pull-ups, modifiers, shared tape input and PC outputs");
         $finish;
     end
 endmodule
