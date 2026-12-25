@@ -43,7 +43,8 @@ module tb_keyboard_matrix;
         pa_o = 8'hFF;
         #1;
         if (pb_i !== 8'hFF) fail("idle PB must be pulled high");
-        if (pc_i !== 8'hFF) fail("idle PC upper inputs must be pulled high");
+        if (pc_i[7:4] !== 4'hF)
+            fail("idle PC upper inputs must be pulled high");
 
         // Matrix index = PB row * 8 + PA column.
         // Two pressed keys in selected PA2 pull PB1 and PB6 low.
