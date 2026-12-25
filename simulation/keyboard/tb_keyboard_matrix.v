@@ -94,7 +94,27 @@ module tb_keyboard_matrix;
         if (tape_out !== 1'b0 || ruslat_led !== 1'b0)
             fail("PC0 and PC3 output low mapping mismatch");
 
-        $display("PASS: D20 active-low 8x8 scan matrix, PB pull-ups, modifiers, shared tape input and PC outputs");
+        // Check three source-derived key coordinates from the monitor layout:
+        // digit 3 = PA2/PB3, left arrow = PA1/PB4, space = PA7/PB7.
+        keys = 64'h0;
+        keys[3*8+2] = 1'b1;
+        pa_o = 8'hFB;
+        #1;
+        if (pb_i !== 8'hF7) fail("digit 3 coordinate PA2/PB3 mismatch");
+
+        keys = 64'h0;
+        keys[4*8+1] = 1'b1;
+        pa_o = 8'hFD;
+        #1;
+        if (pb_i !== 8'hEF) fail("left-arrow coordinate PA1/PB4 mismatch");
+
+        keys = 64'h0;
+        keys[7*8+7] = 1'b1;
+        pa_o = 8'h7F;
+        #1;
+        if (pb_i !== 8'h7F) fail("space coordinate PA7/PB7 mismatch");
+
+        $display("PASS: D20 active-low 8x8 scan matrix, monitor key coordinates, PB pull-ups, modifiers, shared tape input and PC outputs");
         $finish;
     end
 endmodule
