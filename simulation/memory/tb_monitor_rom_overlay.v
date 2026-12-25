@@ -70,8 +70,11 @@ module tb_monitor_rom_overlay;
 
         // First fetch at F803h releases the overlay and selects physical ROM.
         read_rom(16'hF803, 8'h3E);
-        read_rom(16'hF808, 8'h3A);
-        read_rom(16'hF810, 8'h76);
+        read_rom(16'hF808, 8'h3E);
+        read_rom(16'hF80D, 8'h3A);
+        read_rom(16'hF815, 8'h76);
+        read_rom(16'hF819, 8'h3E);
+        read_rom(16'hF81E, 8'h76);
         if (overlay) $fatal(1, "boot overlay remained active after high-address CPU read");
 
         // Normal monitor mapping starts at F800h, physical offset zero.
